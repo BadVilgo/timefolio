@@ -52,3 +52,24 @@ Wdrożenie 22476f7 zweryfikowane pod domeną produkcyjną. Wszystkie 12 plików 
 
 ## 1.2.5
 - [x] Blokada przesuwania, ostatni widok, edycja i usuwanie aktywności, ostrzeżenia. Build i dwa testy Chrome na symulacji. W Supabase zweryfikowano odtworzenie i izolację dwóch właścicieli w transakcji z wycofaniem.
+
+## 1.3
+- [x] Rozdzielone daty, przerwy, kamienie, zależności, opóźnienie i narzędzia osi. Testy planu, przerw i przeciągania z zatwierdzaniem przeszły.
+
+## 1.4
+- [x] Dzisiaj, szybkie wpisy, przypięcia, filtry historii, przypomnienia w aplikacji, wyjątki i powtarzanie. Trzy testy Chrome przeszły.
+
+## 1.5
+- [x] Raport, porównania, mapa dni i historia. Test roku przestępnego i szybkich przełączeń w Chrome.
+
+## 1.6
+- [x] Manifest, obsługa dotyku po przytrzymaniu, nawigacja, motywy, skróty. Chrome potwierdził dotyk i zmianę wyglądu. Instalacja na fizycznym telefonie do weryfikacji.
+
+## 1.7
+- [x] Historia, załączniki, eksport tabel i osi, offline i obsługa konfliktów. Cztery testy Chrome z symulacją przeszły. MFA i sesje wymagają testu na rzeczywistym koncie.
+
+## 1.9
+
+- [x] Strona z przykładową osią, demo bez konta, pierwsze kroki, FAQ, zgłoszenia i aktualizacje. Demo PL i EN zachowuje zmiany wyłącznie w pamięci. Pełny build produkcyjny i 27 testów Playwright w Chrome z symulacją API przeszły. Widok demo sprawdzony przy 390 i 1280 px.
+- [ ] Dokończyć tłumaczenia szczegółowych ustawień, pomocy i komunikatów.
+- [ ] Przed otwarciem rejestracji zweryfikować adresy powrotu, pocztę i limity, sprawdzanie haseł z wycieków, MFA na rzeczywistym koncie oraz uzupełnić dane operatora i dokumenty. Pozostaje adres Vercel.

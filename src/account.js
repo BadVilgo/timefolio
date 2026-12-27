@@ -19,6 +19,10 @@ function resetSession() {
   if (drag) drag();
   dialog.close();
   document.body.classList.remove("signed");
+  if (owner && !demo) {
+    localWrite("board", null);
+    localWrite("draft", null);
+  }
   owner = "";
   revision = null;
   data = [];
@@ -29,9 +33,10 @@ function resetSession() {
   location.reload();
 }
 auth.onAuthStateChange((event, session) => {
-  if (owner && session?.user.id !== owner) resetSession();
+  if (!demo && owner && session?.user.id !== owner) resetSession();
 });
 async function pull(initial = false) {
+  if (demo || pending || !navigator.onLine) return;
   if (
     !owner ||
     busy ||
@@ -57,12 +62,19 @@ async function pull(initial = false) {
       if (result.error) throw result.error;
       row = result.data;
     }
-    if (owner !== account || revision !== before || busy || dialog.open || drag)
+    if (
+      owner !== account ||
+      revision !== before ||
+      pending ||
+      busy ||
+      dialog.open ||
+      drag
+    )
       return;
     $("#sync").textContent = "";
     if (initial || before !== (row?.revision ?? null)) {
       if (row) validate({ version: 1, projects: row.projects });
-      data = row?.projects || [];
+      data = (row?.projects || []).map(dates);
       revision = row?.revision ?? null;
       historyStack = [];
       if (initial) {
@@ -72,7 +84,9 @@ async function pull(initial = false) {
       }
       render();
     }
+    if (initial || before !== revision || localMode) cacheBoard();
   } catch (err) {
+    if (initial && !navigator.onLine && cachedStart()) return;
     if (initial) {
       message.textContent =
         "Nie udało się odczytać danych. Sprawdź połączenie i wykonanie setup.sql.";
@@ -82,8 +96,11 @@ async function pull(initial = false) {
     checking = false;
   }
 }
-async function save(next, undo = true) {
+async function save(next, undo = true, syncing = false) {
   if (!owner || busy) return false;
+  validate({ version: 1, projects: next });
+  if (demo || !navigator.onLine || (pending && !syncing))
+    return localCommit(next, undo);
   lock(true);
   try {
     const rev = uid(),
@@ -99,18 +116,24 @@ async function save(next, undo = true) {
       alert(
         "W innej karcie lub na innym urządzeniu zapisano nowszą wersję. Nie nadpisano zmian. Skopiuj treść otwartego formularza i odśwież stronę.",
       );
+      resolveConflict(next);
       return false;
     }
+    pending = null;
+    localWrite("pending", null);
     revision = rev;
     if (undo) {
       historyStack.push(data);
       if (historyStack.length > 40) historyStack.shift();
     }
     data = next;
+    cacheBoard();
+    clearDraft();
     dialog.close();
     render();
     return true;
   } catch (err) {
+    if (!navigator.onLine && !syncing) return localCommit(next, undo);
     alert(
       "Nie udało się potwierdzić zapisu. Sprawdź połączenie i odśwież stronę po skopiowaniu treści formularza.",
     );
@@ -125,7 +148,7 @@ async function undo() {
   $("#undo").disabled = !historyStack.length;
 }
 async function start(a) {
-  if (await save(a, false)) {
+  if (await save(a.map(dates), false)) {
     historyStack = [];
     collapsed.clear();
     clearFilters();
@@ -188,9 +211,21 @@ function showProfile(u) {
   $("#profile").title = u.user_metadata?.full_name || "Profil";
 }
 async function openBoard(u) {
+  if (demo) return;
+  if (!(await factorGate(u))) return;
   showProfile(u);
-  owner = u.id;restoreView();
+  owner = u.id;
+  restoreView();
   message.textContent = "Pobieranie projektów…";
+  pending = localRead("pending");
+  if (pending || !navigator.onLine) {
+    if (cachedStart()) {
+      if (navigator.onLine) reconnect();
+      return;
+    }
+    message.textContent = "Pierwsze logowanie wymaga internetu.";
+    return;
+  }
   await pull(true);
 }
 
@@ -208,6 +243,7 @@ login.onsubmit = async (ev) => {
   };
   const action = mode;
   login.inert = true;
+  $("#demoStart").disabled = true;
   message.textContent = "Chwileczkę…";
   try {
     const { error, data: result } = await actions[action]();
@@ -229,12 +265,15 @@ login.onsubmit = async (ev) => {
           : "Nie udało się wykonać operacji. Sprawdź połączenie, hasło lub ważność linku.";
   } finally {
     login.inert = false;
+    $("#demoStart").disabled = false;
   }
 };
 $("#profile").onclick = () => {
+  if (demo)
+    return alert("Wersja demonstracyjna. Zakończ demo, aby się zalogować.");
   modal(
     "Twój profil",
-    `<p class="muted">${esc(user.email)}</p><form id="personal"><label>Imię<input id="fullName" maxlength="70"></label><label>Awatar<select id="avatar"></select></label><button class="primary">Zapisz profil</button></form>
+    `<p class="muted">${esc(user.email)}</p><button id="security" onclick="security()">Sesje i weryfikacja</button><form id="personal"><label>Imię<input id="fullName" maxlength="70"></label><label>Awatar<select id="avatar"></select></label><button class="primary">Zapisz profil</button></form>
  <details><summary>Zmień hasło</summary><form id="change"><label>Nowe hasło<input type="password" autocomplete="new-password" minlength="8" required></label><button>Zmień hasło</button></form></details>
  <details><summary class="danger">Usuń konto</summary><p>Trwale usuniesz konto i wszystkie projekty. Najpierw pobierz kopię. Wymagane logowanie w ostatnich 10 minutach.</p><form id="erase"><label>Wpisz USUŃ<input required pattern="USUŃ"></label><button class="danger">Usuń bezpowrotnie</button></form></details><p id="feedback" role="status"></p>`,
   );
@@ -287,6 +326,14 @@ $("#profile").onclick = () => {
     };
 };
 async function logout() {
+  if (demo) {
+    location.reload();
+    return;
+  }
+  if (pending) {
+    alert("Najpierw zsynchronizuj oczekujące zmiany.");
+    return;
+  }
   if (busy) return;
   const { error } = await auth.signOut({ scope: "local" });
   if (error) alert("Wylogowanie nie powiodło się. Sprawdź połączenie.");
@@ -299,8 +346,10 @@ async function boot() {
     const {
       data: { session },
     } = await auth.getSession();
-    if (session && window.returnType === "recovery") setMode("recovery");
-    else if (session) await openBoard(session.user);
+    if (session && window.returnType === "recovery") {
+      setMode("recovery");
+      $("#login").scrollIntoView();
+    } else if (session) await openBoard(session.user);
     else if (
       location.hash.includes("error=") ||
       location.search.includes("error=")
@@ -313,18 +362,19 @@ async function boot() {
     message.textContent = "Sprawdź ustawienia Supabase i połączenie.";
   } finally {
     $("#enter").disabled = false;
+    $("#demoStart").disabled = false;
   }
 }
 window.addEventListener("beforeunload", (event) => {
-  if (busy||dirty()) {
+  if (!demo && (busy || dirty() || pending)) {
     event.preventDefault();
     event.returnValue = true;
   }
 });
 dialog.oncancel = (e) => {
-  if (busy||!mayClose()) e.preventDefault();
+  if (busy || !mayClose()) e.preventDefault();
 };
-setInterval(() => pull(), 15000);
+setInterval(() => reconnect(), 15000);
 document.addEventListener("visibilitychange", () => pull());
 setMode("signin");
 boot();

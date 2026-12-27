@@ -10,7 +10,7 @@ Po kompilacji uruchom npm test (Chrome, opcjonalnie CHROME_CHANNEL). Playwright 
 
 ## Supabase
 
-Dla nowej bazy użyj supabase/setup.sql. Produkcja ma już tabelę lifetrack_boards z RLS. Jeden wiersz JSON na konto, zapis warunkowy po revision, odczyt co 15 sekund i po powrocie do karty. Przy konflikcie skopiuj treść formularza przed odświeżeniem.
+Dla nowej bazy wykonaj kolejno pliki z katalogu supabase — setup.sql, history.sql, factors.sql i feedback.sql. Wdróż też funkcję delete-account. Produkcja ma już tabelę lifetrack_boards z RLS. Jeden wiersz JSON na konto, zapis warunkowy po revision, odczyt co 15 sekund i po powrocie do karty. Przy konflikcie pobierz lokalny JSON i zdecyduj, czy wczytać stan serwera, czy dodać lokalne wersje zmienionych projektów.
 
 Włącz rejestrację, Email i potwierdzanie adresu. W Authentication → URL Configuration ustaw Site URL i dopuszczony powrót na https://timefolio-delta.vercel.app/ . Używaj osobnego projektu dla testów. Sprawdź doręczanie potwierdzeń, ponownej wysyłki i resetów. [Domyślna poczta Supabase](https://supabase.com/docs/guides/auth/auth-smtp) obsługuje wyłącznie adresy zespołu. Nie wyłączaj potwierdzeń w celu obejścia tego ograniczenia.
 
@@ -18,7 +18,7 @@ Profil przechowuje imię i wybrany awatar w metadanych. Funkcja Supabase delete-
 
 ## Kopie
 
-Pobierz JSON przed importem. Import zastępuje całą tablicę. Akceptowane są kopie Timefolio i LifeTrack v1. Nie dodawaj eksportów ani prywatnych danych do Git. Oryginał offline pozostaw bez zmian.
+Pobierz JSON przed importem. Po podglądzie możesz dodać nowe identyfikatory lub zastąpić całą tablicę. Załączniki pobieraj osobno. Akceptowane są kopie Timefolio i LifeTrack v1. Nie dodawaj eksportów ani prywatnych danych do Git. Oryginał offline pozostaw bez zmian.
 
 ## Organizowanie projektów
 
@@ -47,3 +47,15 @@ Do 600 px szerokości ekranu nazwy zajmują około 29% szerokości. Dotknij nag�
 Na ekranach od 801 px przeciągnij pionową linię między nazwami projektów a kalendarzem. Szerokość może wynosić od 168 px do 65% widoku osi. Dwuklik przywraca ustawienie domyślne. Po przejściu do separatora klawiszem Tab użyj strzałek w lewo i prawo, Home, End lub Enter (reset). Esc anuluje przeciąganie. Preferencja jest lokalna dla konta i przeglądarki. Gdy przeglądarka blokuje pamięć lokalną, ustawienie działa do odświeżenia strony.
 
 Na telefonie i komputerze po przeciągnięciu paska lub jego krawędzi porównaj daty w sekcjach „Obecnie” i „Po zmianie”. Dopiero „Zapisz zmianę” wysyła nowy zakres. Anuluj, krzyżyk lub Esc odrzucają zmianę. Zatwierdzoną zmianę możesz cofnąć przyciskiem „Cofnij”. Ten mechanizm nie zmienia dat wpisów aktywności.
+
+## Praca z wersją 1.9
+
+Wybierz Oś ±, aby dopasować skalę. Po przytrzymaniu paska na telefonie możesz przesunąć daty. Kłódka blokuje zmiany przez przeciąganie. Czas aktywny w raporcie oznacza dni poza przerwami, a nie przepracowane godziny. Przypomnienia są dostępne w zakładce Dzisiaj.
+
+Dla starszych rekordów bez pola plan aplikacja traktuje koniec po 27 grudnia 2026 lub koniec przy ręcznie ustawionym stanie jako plan. Pozostałe daty uznaje za faktyczne zakończenie. Zachowuje źródłową datę w legacyEnd i pokazuje ją w edytorze. Sprawdź przypisanie przed zapisem. Nie wykonuje się zbiorczego zapisu przy otwarciu tablicy.
+
+Po pierwszej wizycie przez HTTPS i instalacji zasobów aplikacja korzysta z lokalnej kopii na zaufanym urządzeniu. Potrzebna jest ważna sesja. Nie usuwaj danych przeglądarki przed synchronizacją. Historia do 50 wersji znajduje się w tej samej bazie. Niezależną kopię projektów pobierz jako JSON. PDF tworzy okno drukowania przeglądarki. CSV i XLSX służą do pracy z tabelą.
+
+Strona en.html powstaje przy kompilacji ze słownika scripts/english.mjs. Część komunikatów i szczegółowych ustawień pozostaje po polsku.
+
+[Materiały robocze o prywatności i regulaminie](prywatnosc-i-regulamin.md)

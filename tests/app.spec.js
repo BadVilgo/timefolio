@@ -84,7 +84,7 @@ test("profil, hasło, wylogowanie", async ({ page }) => {
   await page.fill("#fullName", "Adam");
   await page.click("#personal button");
   await expect(page.locator("#profile")).toHaveAttribute("title", "Adam");
-  await page.click("summary");
+  await page.click("dialog summary");
   await page.fill("#change input", "nowehaslo");
   await page.click("#change button");
   await expect
@@ -154,6 +154,7 @@ test("import v1 i cofanie", async ({ page }) => {
       }),
     ),
   });
+  await page.click("#replaceImport");
   await expect(page.locator(".open")).toHaveText("Import");
   await page.click(".open");
   await page.fill("#name", "Update");
@@ -196,6 +197,7 @@ test("ikony, eksport i import", async ({ page }) => {
     );
     page.once("dialog", (d) => d.accept());
     await page.setInputFiles("#file", file);
+    await page.click("#replaceImport");
     await expect(page.locator("dialog")).toBeHidden();
   }
 });
@@ -370,7 +372,7 @@ test("wpisy dzisiaj, wybór znacznika i zmiana daty po odświeżeniu", async ({
   await page.reload();
   await expect(marker).toHaveCount(2);
   await page.locator('.activityMarker[title*="Pierwszy"]').click();
-  await expect(page.locator(".highlight input")).toHaveValue(older);
+  await expect(page.locator(".highlight input[type=date]")).toHaveValue(older);
   await expect(page.getByLabel("Data aktywności: Drugi")).toHaveValue(now);
   await page.click("[title=Zamknij]");
 });
@@ -393,7 +395,7 @@ test("stara historia, grupowanie na osi i cofanie na telefonie", async ({
   await page.selectOption("[aria-label=Skala]", "0");
   await expect(page.locator(".activityMarker")).toHaveCount(2);
   await page.locator('.activityMarker[title*="Starszy"]').click();
-  await expect(page.locator(".highlight")).toHaveText("Starszy");
+  await expect(page.locator(".highlight > span")).toHaveText("Starszy");
   expect(
     await page
       .locator("dialog")
@@ -561,7 +563,8 @@ test("przesuwanie paska i obu krawędzi wymaga potwierdzenia", async ({
   const original = {
     ...project,
     s: d - 20,
-    e: d + 5,
+    e: d - 8,
+    plan: null,
     name: "Projekt <test>",
     log: [{ t: "Wpis", d }],
   };
@@ -623,7 +626,7 @@ test("przeciągnięcie palcem na telefonie nie zapisuje daty bez zgody", async (
       ["touchMove", -33],
       ["touchEnd", 0],
     ]) {
-      await page.waitForTimeout(70);
+      await page.waitForTimeout(type === "touchMove" && dx === -12 ? 480 : 70);
       await session.send("Input.dispatchTouchEvent", {
         type,
         touchPoints: type === "touchEnd" ? [] : [{ x: x + dx, y }],
@@ -642,4 +645,107 @@ test("przeciągnięcie palcem na telefonie nie zapisuje daty bez zgody", async (
   await page.close();
 });
 
-test("blokada i powrót",async({page})=>{await sign(page);await page.click("#lockBars");await page.reload();await expect(page.locator("#lockBars")).toHaveAttribute("aria-pressed","true")})
+test("blokada i powrót", async ({ page }) => {
+  await sign(page);
+  await page.click("#lockBars");
+  await page.reload();
+  await expect(page.locator("#lockBars")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+});
+test("plan i przerwy", async ({ page }) => {
+  await sign(page);
+  await page.click(".open");
+  await page.fill("#plan", "2025-06-01");
+  await page.selectOption("#state", "4");
+  await page.click("#save");
+  await expect(page.locator(".planned")).toHaveCount(1);
+  expect(board.projects[0].pauses.length).toBe(1);
+  await page.click(".open");
+  await page.selectOption("#state", "");
+  await page.click("#save");
+  await expect(page.locator("dialog")).toBeHidden();
+  expect(board.projects[0].e).toBeNull();
+  expect(board.projects[0].pauses[0][1]).toBeTruthy();
+});
+test("Dzisiaj i szybki wpis", async ({ page }) => {
+  await sign(page);
+  await page.locator("nav button").nth(3).click();
+  await page.click("#quickAdd");
+  await page.fill("#quickText", "Nowy wpis");
+  await page.click("#quick button");
+  await expect(page.locator(".feed").first()).toContainText("Nowy wpis");
+});
+test("raport roku", async ({ page }) => {
+  await sign(page);
+  await page.locator("nav button").nth(2).click();
+  await expect(page.locator(".heat button").first()).toBeVisible();
+  await page.fill('[aria-label="Rok raportu"]', "2024");
+  await page.keyboard.press("Tab");
+  await expect(page.locator(".heat button")).toHaveCount(366);
+});
+test("tryb ciemny", async ({ page }) => {
+  await sign(page);
+  await page.click("#appearance");
+  await page.selectOption("#theme", "dark");
+  await page.click("#lookSave");
+  await expect(page.locator("body")).toHaveClass(/dark/);
+  await page.reload();
+  await expect(page.locator("body")).toHaveClass(/dark/);
+});
+test("offline i powrót", async ({ page }) => {
+  await sign(page);
+  await page.context().setOffline(true);
+  await page.click(".open");
+  await page.fill("#name", "Lokalny");
+  await page.click("#save");
+  await expect(page.locator(".open")).toHaveText("Lokalny");
+  expect(board.projects[0].name).toBe("Historia");
+  await page.context().setOffline(false);
+  await expect.poll(() => board.projects[0].name).toBe("Lokalny");
+});
+test("eksport tabel", async ({ page }) => {
+  await sign(page);
+  await page.click("#backup");
+  for (const type of ["CSV", "XLSX", "PNG"]) {
+    const dl = page.waitForEvent("download");
+    await page.getByText(type, { exact: true }).click();
+    expect((await dl).suggestedFilename()).toContain(type.toLowerCase());
+  }
+});
+
+test("demo PL i EN bez zapisu na serwerze", async ({ page }) => {
+  for (const path of ["/", "/en.html"]) {
+    await page.goto("http://localhost" + path);
+    await page.click("#demoStart");
+    await expect(page.locator("nav button").first()).toHaveText(
+      path === "/" ? "Oś czasu" : "Timeline",
+    );
+    await page.click("#add");
+    await page.fill("#name", "Dzisiaj");
+    await page
+      .locator("dialog form")
+      .first()
+      .evaluate((f) => f.requestSubmit());
+    await expect(page.locator("dialog")).not.toBeVisible();
+    await expect(page.locator(".grid")).toContainText("Dzisiaj");
+    await page.reload();
+    await page.click("#demoStart");
+    expect(await page.evaluate(() => data.length)).toBe(7);
+  }
+  expect(calls).toEqual([]);
+});
+
+test("weryfikacja kodu przed otwarciem kopii offline", async ({ page }) => {
+  await page.context().setOffline(true);
+  const gate = await page.evaluate(async () => {
+    auth.mfa.getAuthenticatorAssuranceLevel = async () => ({
+      data: { currentLevel: "aal1" },
+    });
+    return factorGate({
+      factors: [{ status: "verified", factor_type: "totp" }],
+    });
+  });
+  expect(gate).toBe(false);
+});

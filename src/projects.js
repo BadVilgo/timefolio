@@ -52,6 +52,8 @@ function buildTree(list) {
         ? null
         : Math.max(...active.map((k) => k.e));
       p.until = Math.max(...active.map(end));
+      const plans = active.filter((q) => q.plan != null);
+      if (plans.length) p.plan = Math.max(...plans.map((q) => q.plan));
     }
   }
   const colors = new Map(values("category").map((name, i) => [name, i % 6]));
@@ -115,12 +117,16 @@ function filterPanel() {
  <label>Szukaj<input id="searchText" value="${esc(query)}"></label>
  <div class="pair"><label>Lista<select id="folder">${options(folders, criteria.folder)}</select></label><label>Status<select id="state"><option value="">Wszystkie</option>${options(states, filter === "" ? -1 : filter)}</select></label></div>
  <div class="pair"><label>Kategoria<select id="categoryFilter"><option value="">Wszystkie</option>${choices(values("category"), criteria.category)}</select></label><label>Tag<select id="tagFilter"><option value="">Wszystkie</option>${choices(values("tags"), criteria.tag)}</select></label></div>
- <div class="pair"><label>Priorytet<select id="priorityFilter"><option value="">Wszystkie</option>${options(priorities, criteria.priority === "" ? -1 : criteria.priority)}</select></label><label>Rok zakończenia<input id="yearFilter" type="number" min="2025" max="9999" value="${esc(criteria.year)}"></label></div>
+ <div class="pair"><label>Priorytet<select id="priorityFilter"><option value="">Wszystkie</option>${options(priorities, criteria.priority === "" ? -1 : criteria.priority)}</select></label><label>Rok zakończenia<input id="yearFilter" type="number" min="1900" max="9999" value="${esc(criteria.year)}"></label></div>
  <label>Kolory<select id="scheme">${options(schemes, scheme)}</select></label>
  <label>Zapisz jako widok (opcjonalnie)<input maxlength="50" id="viewName" placeholder="Nazwa widoku"></label><p id="filterError" role="status"></p>
  <div class="flex"><button type="button" onclick="clearFilters();dialog.close();render()">Wyczyść</button><button class="primary push">Zastosuj</button></div></form>`,
   );
   const persist = async (views) => {
+    if (demo) {
+      user.user_metadata.views = views;
+      return true;
+    }
     if (new TextEncoder().encode(JSON.stringify(views)).length > 3500) {
       $("#filterError").textContent =
         "Brak miejsca w profilu. Skróć filtr lub usuń nieużywany widok.";
@@ -147,8 +153,8 @@ function filterPanel() {
     const str = (x) => (typeof x === "string" ? x : "");
     query = str(v.query);
     filter = states[+v.filter] ? str(v.filter) : "";
-    tab = bounded(v.tab, 3);
-    scale = bounded(v.scale, 4);
+    tab = bounded(v.tab, 4);
+    scale = bounded(v.scale, 5);
     scheme = bounded(v.scheme, 3);
     criteria = {
       folder: bounded(v.folder, 4),

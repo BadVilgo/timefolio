@@ -10,6 +10,8 @@ Timefolio to polska aplikacja do planowania projektów i zapisywania postępów.
 
 ![Przykładowa oś czasu w Timefolio. Obok prac nad stroną pracowni widać treningi, naukę włoskiego i wyjazd do Toskanii.](docs/os-czasu.png)
 
+Wybierz **Wypróbuj demo**, aby bez logowania przesunąć termin, zapisać aktywność albo sprawdzić raport. Po odświeżeniu strony wrócisz do siedmiu przykładowych projektów.
+
 ## Co zyskujesz na co dzień?
 
 ### Widzisz, ile masz na głowie
@@ -23,6 +25,12 @@ Po rozmowie z klientem zapisz w aktywności „Zdjęcia produktów zaakceptowane
 ### Łatwiej zauważasz sprawy, które utknęły
 
 W zakładce **Przegląd** sprawdzisz, ile aktywnych projektów od 30 dni nie ma nowego wpisu i ile wciąż czeka na określenie następnego kroku. W **Projektach** możesz też zapisać osobny widok spraw ze statusem „Oczekuje” i wracać do niego przed kolejną rundą telefonów.
+
+### Rano otwierasz Dzisiaj
+
+Sprawdź, co jest po terminie, na czyją odpowiedź czekasz i gdzie przyda się kolejny krok. Dodaj krótki wpis albo odłóż przypomnienie o tydzień. W raporcie porównaj miesiące i zobacz na mapie aktywności, kiedy najczęściej wracasz do swoich projektów.
+
+Na telefonie przytrzymaj pasek, przesuń go i sprawdź daty przed zatwierdzeniem. [Zobacz widok mobilny](docs/mobile.png).
 
 ## Jak wykorzystać Timefolio?
 

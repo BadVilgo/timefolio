@@ -11,7 +11,7 @@ function go(d) {
   draw();
 }
 function shiftView(n) {
-  go(focus + n * [7, 28, 30, 365][scale]);
+  go(focus + n * [7, 28, 30, 365, 90][scale]);
 }
 function x(d) {
   return leftW + (d - first) * px;
@@ -165,14 +165,26 @@ function timeline(a) {
   width = g.clientWidth - leftW;
   const mobile = phone.matches;
   px = mobile
-    ? [37, 11, 2.9, 0.86][scale]
-    : [49, 16, Math.max(4.5, width / 164), 1.2][scale];
+    ? [37, 11, 2.9, 0.86, 1.3][scale]
+    : [49, 16, Math.max(4.5, width / 164), 1.2, 2][scale];
+  px = settings.fit
+    ? width / settings.fit
+    : Math.max(0.25, Math.min(90, px * (settings.zoom || 1)));
+  px = Math.min(px, 30000000 / Math.max(1, focus - first + 1100));
   limit = Math.min(
     last,
     Math.max(
       today + 1100,
       focus + 1100,
-      ...tree.ordered.map((p) => Math.max(end(p), activity(p)) + 400),
+      ...tree.ordered.map(
+        (p) =>
+          Math.max(
+            end(p),
+            activity(p),
+            p.plan ?? 0,
+            ...(p.milestones || []).map((m) => m.d),
+          ) + 400,
+      ),
     ),
   );
   sheet.style.width = x(limit + 1) + "px";
@@ -206,11 +218,26 @@ function timeline(a) {
   for (let b of sheet.querySelectorAll(".bar")) {
     let p = tree.byId.get(b.dataset.id);
     position(b, p);
+    decorateBar(b, p);
     activityMarkers(b.parentElement, p);
-    b.onpointerdown = (e) => begin(e, b, p);
+    b.onpointerdown = (e) => holdBar(e, b, p);
     b.onclick = (e) => {
       if (!e.detail) edit(p.id);
     };
+  }
+  arrows(sheet);
+  panGrid(g);
+  touchTimeline(g);
+  for (const line of (settings.guides || "").split("\n")) {
+    const d = day(line.slice(0, 10));
+    if (d >= first && d <= limit) {
+      const el = document.createElement("span");
+      el.className = "guide";
+      el.style.left = x(d + 0.5) + "px";
+      el.title = line;
+      el.textContent = line.slice(11);
+      sheet.append(el);
+    }
   }
   g.scrollLeft = (focus - first + 0.5) * px - width * offset;
   g.scrollTop = top;
@@ -220,7 +247,8 @@ function timeline(a) {
     let start = first + g.scrollLeft / px,
       stop = start + (g.clientWidth - leftW) / px;
     focus = Math.round(start + (width * offset) / px - 0.5);
-    rememberView();let from = Math.floor(start),
+    rememberView();
+    let from = Math.floor(start),
       to = Math.floor(stop),
       y = year(from),
       z = year(to);
@@ -279,20 +307,27 @@ function timeline(a) {
               : cap(month(d)) + " " + year(d)) +
           "</div>";
       line += '<div class="line" style="left:' + x(d) + 'px"></div>';
-      if (scale === 3 && (!mobile || Math.abs(d + 14.5 - today) * px > 36))
+      if (scale === 4 && m % 3 === 0) head += tick(d + 30, "Q" + (1 + m / 3));
+      if (
+        scale === 3 &&
+        px > 0.7 &&
+        (!mobile || Math.abs(d + 14.5 - today) * px > 36)
+      )
         head += tick(d + 14, cap(month(d).slice(0, 3)));
       d = n;
     }
-    for (d = from; d <= to; d++) {
+    for (d = from; px >= 2 && d <= to; d++) {
       let wd = date(d).getUTCDay();
-      if (scale < 2 && (wd === 6 || !wd))
+      if (px >= 2 && (wd === 6 || !wd || holidays(d)))
         line +=
-          '<div class="line shade" style="left:' +
+          '<div class="line shade ' +
+          (holidays(d) ? "holiday" : "") +
+          '" style="left:' +
           x(d) +
           "px;width:" +
           px +
           'px"></div>';
-      if (scale === 0 || (scale < 3 && wd === 1)) {
+      if ((scale === 0 && px >= 29) || (px >= 2.7 && wd === 1)) {
         line += '<div class="line" style="left:' + x(d) + 'px"></div>';
         if (
           Math.abs(d - today) * px > 36 &&
@@ -300,9 +335,11 @@ function timeline(a) {
         )
           head += tick(
             d + 0.5,
-            (scale === 0
-              ? ["Nd", "Pn", "Wt", "Śr", "Cz", "Pt", "So"][wd] + " "
-              : "") + date(d).getUTCDate(),
+            (settings.weeks && wd === 1
+              ? "T" + weekNumber(d) + " · "
+              : scale === 0
+                ? ["Nd", "Pn", "Wt", "Śr", "Cz", "Pt", "So"][wd] + " "
+                : "") + date(d).getUTCDate(),
           );
       }
     }
@@ -317,12 +354,28 @@ function timeline(a) {
   g.onscroll = paint;
   paint();
   g.onwheel = (e) => {
+    if (e.ctrlKey) {
+      e.preventDefault();
+      zoomBy(Math.exp(-e.deltaY * 0.002));
+      return;
+    }
     if (e.shiftKey && e.deltaY) {
       e.preventDefault();
       g.scrollLeft += e.deltaY;
     }
   };
   g.ondblclick = (e) => {
+    if (e.target.matches(".item[data-project]"))
+      return quick(
+        e.target.dataset.project,
+        Math.max(
+          first,
+          Math.floor(
+            first +
+              (e.clientX - sheet.getBoundingClientRect().left - leftW) / px,
+          ),
+        ),
+      );
     if (
       e.target.classList.contains("item") &&
       !e.target.classList.contains("head")
@@ -396,7 +449,7 @@ function row(p, count, show) {
   );
 }
 function position(b, p) {
-  let w = Math.max(7, (end(p) - p.s + 1) * px);
+  let w = Math.max(7, ((p.e ?? p.plan ?? end(p)) - p.s + 1) * px);
   b.style.left = x(p.s) + "px";
   b.style.width = w + "px";
   b.style.visibility = "visible";
@@ -408,7 +461,7 @@ function position(b, p) {
   b.children[1].textContent =
     (status(p) === 2 ? "✓ " : "") +
     (!phone.matches || iconsOnly ? p.name : "") +
-    (p.progress != null
+    (!settings.noProgress && p.progress != null
       ? (phone.matches && !iconsOnly ? "" : " · ") + p.progress + "%"
       : "");
   for (let i of b.querySelectorAll("i"))
@@ -416,7 +469,7 @@ function position(b, p) {
 }
 function confirmTimelineChange(before, after) {
   const startChanged = before.s !== after.s;
-  const endChanged = before.e !== after.e;
+  const endChanged = before.e !== after.e || before.plan !== after.plan;
   const title =
     startChanged && endChanged
       ? "Przesunąć projekt na osi czasu?"
@@ -425,12 +478,12 @@ function confirmTimelineChange(before, after) {
         : "Zmienić datę zakończenia?";
   const summary = (p, label) => `<section><strong>${label}</strong>
  <dl><dt>Początek</dt><dd class="${startChanged ? "changed" : ""}">${fmt(p.s, true)}</dd>
- <dt>Koniec</dt><dd class="${endChanged ? "changed" : ""}">${p.e === null ? "Bez daty końcowej" : fmt(p.e, true)}</dd></dl></section>`;
+ <dt>Koniec</dt><dd class="${endChanged ? "changed" : ""}">${p.e === null ? "Bez daty końcowej" : fmt(p.e, true)}</dd>${p.plan != null || after.plan != null ? `<dt>Plan</dt><dd>${p.plan != null ? fmt(p.plan, true) : "Brak"}</dd>` : ""}</dl></section>`;
   const note =
     status(before) !== status(after)
       ? `Status zmieni się z „${states[status(before)]}” na „${states[status(after)]}”.`
       : before.e === null && endChanged
-        ? "Po zapisaniu pasek przestanie automatycznie wydłużać się do dziś."
+        ? "Zmieniasz planowany termin. Projekt pozostanie otwarty."
         : "Daty wpisów aktywności pozostaną bez zmian.";
   modal(
     title,
@@ -441,18 +494,21 @@ function confirmTimelineChange(before, after) {
  <div class="actions flex"><button id="cancelDates" autofocus>Anuluj</button>
  <button id="confirmDates" class="primary">Zapisz zmianę</button></div></div>`,
   );
+  $("#cancelDates").focus();
   $("#cancelDates").onclick = () => dialog.close();
   $("#confirmDates").onclick = () =>
     save(
       data.map((v) =>
-        v.id === before.id ? { ...v, s: after.s, e: after.e } : v,
+        v.id === before.id
+          ? { ...v, s: after.s, e: after.e, plan: after.plan }
+          : v,
       ),
     );
 }
 function begin(e, b, p) {
   if (e.button || drag) return;
   e.preventDefault();
-  if (settings.lock||p.derived || p.bin) {
+  if (settings.lock || p.derived || p.bin) {
     edit(p.id);
     return;
   }
@@ -472,15 +528,19 @@ function begin(e, b, p) {
     position(b, p);
     if (cancel) return;
     if (!moved) edit(p.id);
-    else if (copy.s !== p.s || copy.e !== p.e) confirmTimelineChange(p, copy);
+    else if (copy.s !== p.s || copy.e !== p.e || copy.plan !== p.plan)
+      confirmTimelineChange(p, copy);
   }
   b.onpointermove = (v) => {
     let dx = v.clientX - e.clientX;
     if (!moved && Math.abs(dx) < 4) return;
     moved = true;
     let delta = Math.round(dx / px);
-    if (side === "end") copy.e = Math.min(last, Math.max(p.s, end(p) + delta));
-    else {
+    if (side === "end") {
+      if (p.e == null)
+        copy.plan = Math.min(last, Math.max(p.s, (p.plan ?? end(p)) + delta));
+      else copy.e = Math.min(today, Math.max(p.s, p.e + delta));
+    } else {
       let max =
         p.e === null
           ? p.s > today
@@ -488,10 +548,13 @@ function begin(e, b, p) {
             : today
           : side
             ? p.e
-            : last - (p.e - p.s);
+            : today - (p.e - p.s);
       copy.s = Math.min(max, Math.max(first, p.s + delta));
       if (!side && p.e !== null) copy.e = p.e + copy.s - p.s;
     }
+    if (!side && p.plan != null)
+      copy.plan = Math.min(last, p.plan + copy.s - p.s);
+    if (side === "start" && p.plan != null) copy.s = Math.min(copy.s, p.plan);
     position(b, copy);
     tip.textContent = range(copy);
     tip.hidden = false;

@@ -13,11 +13,14 @@ function activityHistory(log, selected, readOnly = false) {
   if (!log.length) return "";
   const rows = log
     .map((entry, i) => ({ entry, i }))
-    .sort((a, b) => b.entry.d - a.entry.d);
-  return `<details id="historyLog" ${selected.size ? "open" : ""}><summary>Historia aktywności (${log.length})</summary>${rows
+    .sort(
+      (a, b) =>
+        Number(!!b.entry.pin) - Number(!!a.entry.pin) || b.entry.d - a.entry.d,
+    );
+  return `<details id="historyLog" ${selected.size ? "open" : ""}><summary>Historia aktywności (${log.length})</summary><div class="pair"><input id="logQuery" type="search" placeholder="Szukaj wpisów" oninput="searchLog()"><select id="logKind" onchange="searchLog()"><option value="">Wszystkie wpisy</option>${choices(eventTypes, "")}</select></div>${rows
     .map(
       ({ entry, i }) =>
-        `<div class="log ${selected.has(i) ? "highlight" : ""}"><span>${esc(entry.t)}</span>${readOnly ? fmt(entry.d, true) : `<input type="date" aria-label="Data aktywności: ${esc(entry.t)}" data-index="${i}" required min="${iso(first)}" max="${iso(Math.max(today, entry.d))}" value="${iso(entry.d)}"><button type="button" class="changeLog">Edytuj</button><button type="button" class="danger dropLog">Usuń wpis</button>`}</div>`,
+        `<div data-kind="${esc(entry.type || "Notatka")}" class="log ${selected.has(i) ? "highlight" : ""}"><span>${esc(entry.t)}</span>${readOnly ? fmt(entry.d, true) : `<input type="date" aria-label="Data aktywności: ${esc(entry.t)}" data-index="${i}" required min="${iso(first)}" max="${iso(Math.max(today, entry.d))}" value="${iso(entry.d)}"><label class="check"><input class="pinLog" type="checkbox" ${entry.pin ? "checked" : ""}>Przypnij</label><button type="button" class="changeLog">Edytuj</button><button type="button" class="danger dropLog">Usuń wpis</button>`}</div>`,
     )
     .join("")}</details>`;
 }
@@ -70,11 +73,13 @@ function edit(id = "", parent = "", startDay = today, selected = new Set()) {
         )
         .join("") +
       "</select></label>" +
-      '<div class="pair"><label>Początek<input required id="s" type="date" min="2025-01-01" max="9999-12-31" value="' +
+      '<div class="pair"><label>Początek<input required id="s" type="date" min="1900-01-01" max="9999-12-31" value="' +
       iso(p.s) +
-      '"></label><label>Koniec (opcjonalny)<input type="date" id="e" max="9999-12-31" value="' +
+      '"></label><label>Faktyczny koniec<input type="date" id="e" max="9999-12-31" value="' +
       (p.e === null ? "" : iso(p.e)) +
       '"></label></div><div class="flex"><small>Pusty koniec oznacza „do dziś”.</small><button class="plain push" type="button" id="finish"></button></div>' +
+      timing(p) +
+      reminders(p) +
       extraFields(p) +
       '<div class="flex palette">' +
       palette
@@ -110,6 +115,9 @@ function edit(id = "", parent = "", startDay = today, selected = new Set()) {
       esc(p.notes) +
       `</textarea></label><div class="activityEntry"><label>Nowa aktywność<input id="entry" placeholder="Co udało się zrobić?"></label><label>Data aktywności<input type="date" id="entryDate" required min="${iso(first)}" max="${iso(today)}" value="${iso(today)}"></label></div>` +
       activityHistory(p.log, selected) +
+      (id
+        ? `<details id="files"><summary>Załączniki</summary><div></div></details><button type="button" class="plain" onclick="versions('${id}')">Historia wersji</button>`
+        : "") +
       '<div class="actions flex">' +
       (id
         ? '<button type="button" class="danger plain" id="remove">Do kosza</button><button type="button" id="archive">Archiwizuj</button><button type="button" id="duplicate">Duplikuj</button>' +
@@ -122,6 +130,19 @@ function edit(id = "", parent = "", startDay = today, selected = new Set()) {
   );
   dialog.querySelector(".highlight")?.scrollIntoView({ block: "center" });
   watchEditor(p);
+  drafts(dialog.querySelector("form"), p);
+  if (id)
+    $("#files").ontoggle = (ev) => {
+      if (ev.target.open) attachments(id, ev.target.querySelector("div"));
+    };
+  $("#pauseProject").onclick = () => {
+    $("#state").value = $("#state").value === "4" ? "" : "4";
+    $("#pauseProject").textContent =
+      $("#state").value === "4"
+        ? "Wstrzymanie po zapisaniu"
+        : "Wznowienie po zapisaniu";
+    markDirty();
+  };
   const iconSelect = $("#icon");
   iconSelect.insertAdjacentHTML(
     "beforebegin",
@@ -136,6 +157,7 @@ function edit(id = "", parent = "", startDay = today, selected = new Set()) {
     f = $("#finish");
   function refresh() {
     e.min = s.value;
+    e.max = iso(today);
     f.textContent = e.value ? "Usuń koniec" : "Zakończ dziś";
     f.disabled = !e.value && day(s.value) > today;
   }
@@ -165,7 +187,8 @@ function edit(id = "", parent = "", startDay = today, selected = new Set()) {
   s.oninput = e.oninput = refresh;
   refresh();
   f.onclick = () => {
-    markDirty();e.value = e.value ? "" : iso(today);
+    markDirty();
+    e.value = e.value ? "" : iso(today);
     $("#state").value = "";
     refresh();
   };
@@ -174,7 +197,8 @@ function edit(id = "", parent = "", startDay = today, selected = new Set()) {
       (b.onclick = () => {
         $(".chosen")?.classList.remove("chosen");
         b.className = "chosen";
-        c = i;markDirty();
+        c = i;
+        markDirty();
       }),
   );
   if (id) {
@@ -203,13 +227,21 @@ function edit(id = "", parent = "", startDay = today, selected = new Set()) {
     }
     const log = p.log.slice();
     let changedDay;
-    for (const input of dialog.querySelectorAll("#historyLog input")) {
+    for (const input of dialog.querySelectorAll(
+      "#historyLog input[data-index]",
+    )) {
       const i = +input.dataset.index,
         d = day(input.value);
-      const row=input.closest(".log");
- if(row.hidden){log[i]=null;continue}
- if(row.querySelector("textarea")) log[i]={...log[i],t:row.querySelector("textarea").value.trim()};
- if(d!==log[i].d){
+      const row = input.closest(".log");
+      if (row.hidden) {
+        log[i] = null;
+        continue;
+      }
+      if (row.querySelector(".pinLog").checked !== !!log[i].pin)
+        log[i] = { ...log[i], pin: !log[i].pin };
+      if (row.querySelector("textarea"))
+        log[i] = { ...log[i], t: row.querySelector("textarea").value.trim() };
+      if (d !== log[i].d) {
         log[i] = { ...log[i], d };
         changedDay = d;
       }
@@ -230,13 +262,14 @@ function edit(id = "", parent = "", startDay = today, selected = new Set()) {
       icon: $("#icon").value,
       step: $("#step").value,
       notes: $("#notes").value,
-      log:log.filter(Boolean),
+      log: log.filter(Boolean),
     };
-    const issue = readFields(q);
+    const issue = readFields(q) || readTiming(p, q);
     if (issue) {
       alert(issue);
       return;
     }
+    readReminders(p, q);
     collapsed.delete(q.parent);
     if (!id) {
       focus = q.s;
@@ -271,16 +304,12 @@ function locate(id) {
   )
     grid.scrollTop = row.offsetTop - 70;
 }
-$("#help").onclick = () =>
+const manual = () =>
   modal(
     "Jak korzystać z Timefolio",
-    "<p>Kliknij nazwę lub pasek, aby edytować projekt. W szczegółach możesz dodać podprojekt. Możesz ustawić niezależne daty lub wyliczyć zakres z podprojektów. Na komputerze przeciągnij linię po prawej stronie kolumny nazw. Dwuklik przywraca domyślną szerokość. Przeciągaj uchwyt ⠿ między projektami tego samego rodzica, aby zmienić kolejność.</p><p>Przeciągnij środek paska, żeby go przesunąć. Krawędzie zmieniają daty. Po przeciągnięciu sprawdź obecny i nowy termin. Tylko „Zapisz zmianę” zatwierdza przesunięcie. Przy bardzo krótkim pasku wybierz skalę Dni lub wpisz daty ręcznie.</p><p>Przy automatycznym statusie pusty koniec podąża za dzisiejszą datą. Przyszły początek oznacza plan. Stały koniec do dziś włącznie oznacza zakończenie.</p><p>Fioletowy punkt oznacza aktywność. Liczba wskazuje kilka wpisów w tym samym dniu lub blisko siebie. Kliknij znacznik, zmień datę w historii i wybierz Zapisz. Skala Dni rozdziela sąsiednie daty.</p><p>Przewijaj poziomo gestem lub Shift + kółko myszy. Dwuklik w pustym miejscu wiersza tworzy projekt. Ctrl+Z cofa ostatnią zmianę.</p><p>Przegląd liczy również podprojekty. Czas od ostatniego wpisu liczymy od startu, jeśli historia jest pusta.</p>",
+    "<p>Kliknij nazwę lub pasek, aby edytować projekt. W szczegółach możesz dodać podprojekt. Możesz ustawić niezależne daty lub wyliczyć zakres z podprojektów. Na komputerze przeciągnij linię po prawej stronie kolumny nazw. Dwuklik przywraca domyślną szerokość. Przeciągaj uchwyt ⠿ między projektami tego samego rodzica, aby zmienić kolejność.</p><p>Przeciągnij środek paska, żeby go przesunąć. Krawędzie zmieniają daty. Po przeciągnięciu sprawdź obecny i nowy termin. Tylko „Zapisz zmianę” zatwierdza przesunięcie. Przy bardzo krótkim pasku wybierz skalę Dni lub wpisz daty ręcznie.</p><p>Przy automatycznym statusie pusty koniec podąża za dzisiejszą datą. Przyszły początek oznacza plan. Ustawienie planowanego końca nie kończy projektu. Wpisz faktyczny koniec po realizacji.</p><p>Fioletowy punkt oznacza aktywność. Liczba wskazuje kilka wpisów w tym samym dniu lub blisko siebie. Kliknij znacznik, zmień datę w historii i wybierz Zapisz. Skala Dni rozdziela sąsiednie daty.</p><p>Przewijaj poziomo gestem lub Shift + kółko myszy. Dwuklik w pustym miejscu wiersza tworzy projekt. Ctrl+Z cofa ostatnią zmianę.</p><p>Przegląd liczy również podprojekty. Czas od ostatniego wpisu liczymy od startu, jeśli historia jest pusta.</p>",
   );
-$("#backup").onclick = () =>
-  modal(
-    "Kopia danych",
-    '<p>Pobierz kopię swoich projektów lub wczytaj plik JSON z Timefolio lub dawnego LifeTrack. Import zastąpi całą listę na koncie.</p><div class="flex"><button class="primary" onclick="download()">Pobierz JSON</button><button onclick="document.getElementById(\'file\').click()">Wczytaj JSON</button></div>',
-  );
+$("#backup").onclick = () => exportPanel();
 function download() {
   let a = document.createElement("a");
   a.href = URL.createObjectURL(
@@ -315,8 +344,17 @@ function validate({ version, projects: a }) {
         str(p.notes) &&
         str(p.step) &&
         Array.isArray(p.log) &&
-        p.log.every((l) => valid(l.d) && str(l.t)) &&
+        p.log.every(
+          (l) => valid(l.d) && str(l.t) && (l.type == null || str(l.type)),
+        ) &&
         str(p.parent) &&
+        validTiming(p, valid) &&
+        [p.stateSince, p.snooze, p.remind].every(
+          (d) => d == null || valid(d),
+        ) &&
+        [p.repeat, p.idle].every(
+          (d) => d == null || (Number.isInteger(d) && d >= 0 && d <= 3650),
+        ) &&
         checkExtras(p),
     )
   )
@@ -330,16 +368,7 @@ $("#file").onchange = async function () {
   this.value = "";
   try {
     const a = validate(JSON.parse(await f.text()));
-    if (
-      confirm(
-        "Zastąpić aktualną listę danymi z kopii? Liczba pozycji w kopii wynosi " +
-          a.length +
-          ".",
-      )
-    ) {
-      if (data.length) download();
-      await start(a);
-    }
+    importReview(a);
   } catch {
     alert("Nieprawidłowa kopia Timefolio.");
   }

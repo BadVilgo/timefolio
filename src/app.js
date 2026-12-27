@@ -73,7 +73,7 @@ const MS = 86400000,
   day = (s) => Date.parse(s + "T00:00:00Z") / MS,
   iso = (d) => new Date(d * MS).toISOString().slice(0, 10),
   date = (d) => new Date(d * MS),
-  first = day("2025-01-01"),
+  first = day("1900-01-01"),
   last = day("9999-12-31");
 function localDay() {
   let n = new Date();
@@ -92,7 +92,7 @@ const fmt = (d, y = false) =>
   cap = (s) => s[0].toUpperCase() + s.slice(1),
   year = (d) => date(d).getUTCFullYear(),
   uid = () => crypto.randomUUID();
-const titles = ["Oś czasu", "Projekty", "Przegląd"],
+const titles = ["Oś czasu", "Projekty", "Przegląd", "Dzisiaj"],
   states = [
     "W trakcie",
     "Planowany",
@@ -102,7 +102,7 @@ const titles = ["Oś czasu", "Projekty", "Przegląd"],
     "Zablokowany",
     "Anulowany",
   ],
-  scales = ["Dni", "Tygodnie", "Miesiące", "Lata"];
+  scales = ["Dni", "Tygodnie", "Miesiące", "Lata", "Kwartały"];
 let tab = 0,
   scale = 2,
   query = "",
@@ -155,6 +155,8 @@ $("#help").innerHTML = ic("help");
 $("#add").innerHTML = ic("plus") + "Nowy projekt";
 $("#add").onclick = () => edit();
 function render() {
+  applyLook();
+  $("#axisOpts")?.remove();
   tree = buildTree(data);
   $("nav").innerHTML = titles
     .map(
@@ -164,14 +166,17 @@ function render() {
         '" onclick="tab=' +
         i +
         ';render()">' +
-        ic(["time", "list", "stats"][i]) +
+        ic(["time", "list", "stats", "cal"][i]) +
         t +
         "</button>",
     )
     .join("");
-  $("main h1").textContent = ["Moje projekty", "Lista projektów", "Przegląd"][
-    tab
-  ];
+  $("main h1").textContent = [
+    "Moje projekty",
+    "Lista projektów",
+    "Przegląd",
+    "Dzisiaj",
+  ][tab];
   $(".tag").textContent =
     tree.ordered.filter((p) => !p.parent && !p.bin).length +
     " " +
@@ -197,7 +202,7 @@ function render() {
     options(states, filter === "" ? -1 : filter) +
     "</select>" +
     (!tab
-      ? '<select aria-label="Skala" onchange="scale=+this.value;draw()">' +
+      ? '<select aria-label="Skala" onchange="scale=+this.value;settings.zoom=1;delete settings.fit;draw()">' +
         options(scales, scale) +
         "</select>"
       : "");
@@ -205,7 +210,20 @@ function render() {
     "beforeend",
     `<select aria-label="Lista" onchange="criteria.folder=+this.value;draw()">${options(folders, criteria.folder)}</select><button id="filtersBtn" onclick="filterPanel()">Filtry<span> i widoki</span>${criteria.folder || filter || criteria.category || criteria.tag || criteria.year || criteria.priority !== "" ? " •" : ""}</button>`,
   );
-  if(!tab)$(".tools").insertAdjacentHTML("beforeend",'<button id="lockBars" title="Blokada przeciągania" aria-pressed="'+!!settings.lock+'" onclick="settings.lock=!settings.lock;render()">'+(settings.lock?"🔒":"🔓")+'</button>');
+  if (!tab)
+    $(".top .tag").insertAdjacentHTML(
+      "afterend",
+      `<button id="axisOpts" title="Ustawienia osi" onclick="axisOptions()">Oś ±</button>`,
+    );
+  if (!tab)
+    $(".tools").insertAdjacentHTML(
+      "beforeend",
+      '<button id="lockBars" title="Blokada przeciągania" aria-pressed="' +
+        !!settings.lock +
+        '" onclick="settings.lock=!settings.lock;render()">' +
+        (settings.lock ? "🔒" : "🔓") +
+        "</button>",
+    );
   $(".foot").innerHTML =
     '<button id="undo" title="Cofnij (Ctrl+Z)" class="plain" onclick="undo()" ' +
     (!historyStack.length ? "disabled" : "") +
@@ -216,10 +234,12 @@ function render() {
       ? '<span><b></b> W trakcie</span><span><b class="dash"></b> Planowany</span><span>✓ Zakończony</span><span><b class="activityKey"></b> Aktywność</span>'
       : "") +
     '<div class="push"></div>' +
-    "<span>✓ Supabase</span>";
+    '<span id="syncState"></span>';
+  syncText();
   draw();
 }
-function draw() {rememberView();
+function draw() {
+  rememberView();
   tree = buildTree(data);
   let a = tree.ordered.filter(matchesProject);
   $("#cards").innerHTML =
@@ -241,6 +261,14 @@ function draw() {rememberView();
           .join("") +
         "</div>"
       : "";
+  if (tab === 2) {
+    view.innerHTML = dashboard(a);
+    return;
+  }
+  if (tab === 3) {
+    view.innerHTML = todayPanel(a);
+    return;
+  }
   if (!a.length) {
     view.innerHTML =
       '<div class="empty"><h3>' +
@@ -250,6 +278,13 @@ function draw() {rememberView();
       '">' +
       (data.length ? "Wyczyść filtry" : "+ Nowy projekt") +
       "</button></div>";
+    if (!data.length)
+      view
+        .querySelector(".empty")
+        .insertAdjacentHTML(
+          "beforeend",
+          '<button onclick="guide()">Pierwsze kroki i przykłady</button>',
+        );
     if ($(".range")) $(".range").textContent = year(focus);
     return;
   }
@@ -281,7 +316,9 @@ function draw() {rememberView();
               p.category,
               ...(p.tags || []).map((t) => "#" + t),
               p.priority ? priorities[p.priority] : "",
-              p.progress != null ? p.progress + "%" : "",
+              !settings.noProgress && p.progress != null
+                ? p.progress + "%"
+                : "",
             ]
               .filter(Boolean)
               .join(" · "),
@@ -298,6 +335,9 @@ function draw() {rememberView();
             : range(p)) +
           "</small><span>" +
           esc(p.step || "—") +
+          (!settings.noProgress
+            ? `<i class="mini"><i style="width:${p.progress || 0}%"></i></i>`
+            : "") +
           "</span></button>",
       )
       .join("");

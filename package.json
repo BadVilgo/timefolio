@@ -1,7 +1,9 @@
 {
   "dependencies": {
     "@supabase/supabase-js": "2.121.0",
-    "esbuild": "0.28.2"
+    "esbuild": "0.28.2",
+    "fflate": "0.8.4",
+    "html2canvas": "1.4.1"
   },
   "name": "timefolio",
   "private": true,
