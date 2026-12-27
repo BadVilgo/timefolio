@@ -335,3 +335,74 @@ test("edycja na telefonie i tablecie, przesuwanie paska", async ({ page }) => {
   await expect.poll(() => board.projects[0].s).toBeGreaterThan(start);
   expect(board.projects[0].e).toBeNull();
 });
+
+test("wpisy dzisiaj, wybór znacznika i zmiana daty po odświeżeniu", async ({
+  page,
+}) => {
+  await sign(page);
+  const [now, older] = await page.evaluate(() => [iso(today), iso(today - 40)]);
+  for (const text of ["Pierwszy", "Drugi"]) {
+    await page.click(".open");
+    await expect(page.locator("#entryDate")).toHaveValue(now);
+    await page.fill("#entry", text);
+    await page.click("#save");
+    await expect(page.locator("dialog")).toBeHidden();
+  }
+  await page.reload();
+  const marker = page.locator(".activityMarker");
+  await expect(marker).toHaveText("2");
+  expect(
+    await page.evaluate(() =>
+      Math.abs(
+        parseFloat(document.querySelector(".now").style.left) -
+          parseFloat(document.querySelector(".activityMarker").style.left),
+      ),
+    ),
+  ).toBeLessThan(1);
+  await marker.click();
+  await expect(page.locator("#historyLog .highlight")).toHaveCount(2);
+  await page.getByLabel("Data aktywności: Pierwszy").fill(older);
+  await page.click("#save");
+  await expect(marker).toHaveCount(2);
+  await page.reload();
+  await expect(marker).toHaveCount(2);
+  await page.locator('.activityMarker[title*="Pierwszy"]').click();
+  await expect(page.locator(".highlight input")).toHaveValue(older);
+  await expect(page.getByLabel("Data aktywności: Drugi")).toHaveValue(now);
+  await page.click("[title=Zamknij]");
+});
+test("stara historia, grupowanie na osi i cofanie na telefonie", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 820 });
+  const d = await page.evaluate(() => today);
+  board.projects = [
+    {
+      ...project,
+      log: [
+        { t: "Starszy", d: d - 1 },
+        { t: "Dzisiejszy", d },
+      ],
+    },
+  ];
+  await sign(page);
+  await expect(page.locator(".activityMarker")).toHaveText("2");
+  await page.selectOption("[aria-label=Skala]", "0");
+  await expect(page.locator(".activityMarker")).toHaveCount(2);
+  await page.locator('.activityMarker[title*="Starszy"]').click();
+  await expect(page.locator(".highlight")).toHaveText("Starszy");
+  expect(
+    await page
+      .locator("dialog")
+      .evaluate((el) => el.scrollWidth <= el.clientWidth),
+  ).toBe(true);
+  await page.fill("#entry", "Wstecz");
+  await page.fill("#entryDate", "2025-01-02");
+  await page.click("#save");
+  await expect(
+    page.locator('.activityMarker[title*="Wstecz"]'),
+  ).toBeInViewport();
+  await page.click("#undo");
+  await expect(page.locator(".activityMarker")).toHaveCount(2);
+  expect(board.projects[0].log).toHaveLength(2);
+});

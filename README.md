@@ -29,3 +29,7 @@ Pobierz JSON przed importem. Import zastępuje całą tablicę. Akceptowane są 
 - Duplikowanie kopiuje bieżącą gałąź z nowymi identyfikatorami. Archiwum i kosz zachowują dane. Wybierz odpowiednią listę, kliknij nazwę, a potem Przywróć. Operacja dotyczy również podprojektów i wymaganych przodków.
 - Filtry i widoki łączą zapytanie, status, listę, kategorię, tag, priorytet, rok zakończenia, sposób kolorowania, zakładkę i skalę. Nazwa zapisuje widok lub zastępuje widok o tej samej nazwie. Preferencje trafiają do metadanych profilu poza kopią projektów. Łączny rozmiar zapisanych widoków ograniczono do 3500 bajtów.
 - Przed importem na niepustą tablicę aplikacja dodatkowo inicjuje pobranie kopii. Sprawdź zapis pliku w przeglądarce. Stare kopie JSON v1 są obsługiwane. Starsze aplikacje mogą nie rozumieć nowych ikon i wielopoziomowych danych.
+
+## Aktywności na osi
+
+Data nowej aktywności jest domyślnie ustawiona na dziś. Możesz wybrać wcześniejszą datę od 1 stycznia 2025 r. lub rozwinąć historię i zmienić datę istniejącego wpisu. Zatwierdź przyciskiem Zapisz. Zmiana daty nie przesuwa projektu. Znacznik nad paskiem otwiera historię i wyróżnia wpisy. Licznik grupuje wpisy z jednego dnia i sąsiednich dat przy małym powiększeniu. W skali Dni różne daty są zawsze oddzielne.

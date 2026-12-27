@@ -9,6 +9,39 @@ function shiftView(n) {
 function x(d) {
   return leftW + (d - first) * px;
 }
+function activityMarkers(row, p) {
+  // Start at the most recent date so today's marker stays on the today line.
+  const entries = p.log
+    .map(({ d, t }, i) => ({ d, t, i }))
+    .sort((a, b) => b.d - a.d);
+  const groups = [];
+  for (const entry of entries) {
+    const latest = groups.at(-1);
+    if (!latest || (latest[0].d - entry.d) * px >= 30) groups.push([entry]);
+    else latest.push(entry);
+  }
+  for (const group of groups) {
+    const marker = document.createElement("button");
+    marker.className = "activityMarker";
+    marker.style.left = Math.max(leftW + 14, x(group[0].d + 0.5)) + "px";
+    const summary = group
+      .slice(0, 4)
+      .map(({ d, t }) => fmt(d, true) + " · " + t)
+      .join("\n");
+    marker.title = summary + (group.length > 4 ? "\n…" : "");
+    marker.setAttribute(
+      "aria-label",
+      p.name + " · Aktywność (" + group.length + "): " + marker.title,
+    );
+    const dot = document.createElement("span");
+    if (group.length > 1)
+      dot.textContent = group.length > 99 ? "99+" : group.length;
+    marker.append(dot);
+    marker.onclick = () =>
+      edit(p.id, "", today, new Set(group.map((entry) => entry.i)));
+    row.append(marker);
+  }
+}
 function timeline(a) {
   let top = $(".grid")?.scrollTop || 0;
   view.innerHTML =
@@ -22,7 +55,11 @@ function timeline(a) {
   px = [49, 16, Math.max(4.5, width / 164), 1.2][scale];
   limit = Math.min(
     last,
-    Math.max(today + 1100, focus + 1100, ...data.map((p) => end(p) + 400)),
+    Math.max(
+      today + 1100,
+      focus + 1100,
+      ...tree.ordered.map((p) => Math.max(end(p), activity(p)) + 400),
+    ),
   );
   sheet.style.width = x(limit + 1) + "px";
   $(".now").style.left = x(today + 0.5) + "px";
@@ -55,6 +92,7 @@ function timeline(a) {
   for (let b of sheet.querySelectorAll(".bar")) {
     let p = tree.byId.get(b.dataset.id);
     position(b, p);
+    activityMarkers(b.parentElement, p);
     b.onpointerdown = (e) => begin(e, b, p);
     b.onclick = (e) => {
       if (!e.detail) edit(p.id);

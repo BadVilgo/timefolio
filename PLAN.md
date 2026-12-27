@@ -22,3 +22,9 @@ Wersja 1.1 • 6c02130 na main. Osiem zasobów pod domeną produkcyjną zgodnych
 - [x] Serce, dolar, palma i biegacz z podglądem w edytorze i obsługą JSON.
 - [x] Kompilacja i 11/11 testów Chrome na symulowanym API. Zweryfikowano też kolejność po przeładowaniu, trzy poziomy, odrzucanie cykli, archiwum, kosz, daty, kolory, zapis widoku, cztery ikony w eksporcie i imporcie oraz przeciąganie paska.
 - [ ] Pozostaje test poczty i synchronizacji na fizycznych urządzeniach jak w 1.1. Bez zmian schematu i bez migracji zawartości tablic.
+
+## 1.2.1 • Aktywności
+
+- [x] Data nowej aktywności, zmiana daty zapisanych wpisów, historia od najnowszych, klikalne znaczniki z grupowaniem według skali. Bez zmiany formatu JSON.
+- [x] Build i 13/13 testów Chrome z symulowanym API, w tym odświeżenie, wcześniejsze wpisy, zmiana daty oraz cofanie na ekranie 390 px.
+- [ ] Pozostałe prace 1.3 i 1.4 nadal wstrzymane.

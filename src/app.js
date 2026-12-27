@@ -135,7 +135,7 @@ const get = (id) => data.find((p) => p.id === id),
         : p.s > today
           ? "bez terminu"
           : "dziś"),
-  activity = (p) => Math.max(p.s, ...p.log.map((l) => l.d));
+  activity = (p) => (p.log.length ? Math.max(...p.log.map((l) => l.d)) : p.s);
 function options(arr, val) {
   return arr
     .map(
@@ -211,7 +211,7 @@ function render() {
     ic("undo") +
     " Cofnij</button>" +
     (!tab
-      ? '<span><b></b> W trakcie</span><span><b class="dash"></b> Planowany</span><span>✓ Zakończony</span>'
+      ? '<span><b></b> W trakcie</span><span><b class="dash"></b> Planowany</span><span>✓ Zakończony</span><span><b class="activityKey"></b> Aktywność</span>'
       : "") +
     '<div class="push"></div>' +
     "<span>✓ Supabase</span>";

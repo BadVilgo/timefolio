@@ -845,3 +845,77 @@ dialog {
   width: 13px;
   height: 13px;
 }
+
+.activityMarker {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  transform: translateX(-50%);
+  width: 28px;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.activityMarker:hover {
+  background: transparent;
+}
+.activityMarker span,
+.foot .activityKey {
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  border: 2px solid white;
+  width: 13px;
+  height: 13px;
+  border-radius: 20px;
+  box-shadow: 0 1px 3px #31246955;
+}
+.activityMarker span:not(:empty) {
+  width: auto;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 4px;
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+}
+.activityMarker:is(:hover, :focus-visible) span {
+  background: #4027b4;
+  box-shadow: 0 0 0 3px #6045dd35;
+}
+.activityEntry,
+.log {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 145px;
+  gap: 12px;
+  align-items: center;
+}
+.activityEntry label {
+  min-width: 0;
+  margin: 0;
+}
+.activityEntry input,
+.log input {
+  width: 100%;
+  padding: 0 6px;
+}
+.log {
+  padding: 10px 4px;
+}
+.log.highlight {
+  background: #f1eeff;
+  border-radius: 8px;
+  color: #422e98;
+}
+@media (max-width: 440px) {
+  .activityEntry,
+  .log {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .activityEntry input,
+  .log input {
+    font-size: 16px;
+  }
+}

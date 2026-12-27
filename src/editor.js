@@ -9,7 +9,19 @@ function modal(t, html) {
   dialog.showModal();
   dialog.scrollTop = 0;
 }
-function edit(id = "", parent = "", startDay = today) {
+function activityHistory(log, selected, readOnly = false) {
+  if (!log.length) return "";
+  const rows = log
+    .map((entry, i) => ({ entry, i }))
+    .sort((a, b) => b.entry.d - a.entry.d);
+  return `<details id="historyLog" ${selected.size ? "open" : ""}><summary>Historia aktywności (${log.length})</summary>${rows
+    .map(
+      ({ entry, i }) =>
+        `<div class="log ${selected.has(i) ? "highlight" : ""}"><span>${esc(entry.t)}</span>${readOnly ? fmt(entry.d, true) : `<input type="date" aria-label="Data aktywności: ${esc(entry.t)}" data-index="${i}" required min="${iso(first)}" max="${iso(Math.max(today, entry.d))}" value="${iso(entry.d)}">`}</div>`,
+    )
+    .join("")}</details>`;
+}
+function edit(id = "", parent = "", startDay = today, selected = new Set()) {
   let p = get(id) || {
       id: uid(),
       name: "",
@@ -30,8 +42,9 @@ function edit(id = "", parent = "", startDay = today) {
     const trash = current.bin === 3;
     modal(
       trash ? "Kosz" : "Archiwum",
-      `<h3>${esc(p.name)}</h3><p>Przywrócenie obejmie podprojekty i wymaganych przodków.</p><button class="primary" id="restore">Przywróć</button>`,
+      `<h3>${esc(p.name)}</h3><p>Przywrócenie obejmie podprojekty i wymaganych przodków.</p><button class="primary" id="restore">Przywróć</button>${activityHistory(p.log, selected, true)}`,
     );
+    dialog.querySelector(".highlight")?.scrollIntoView({ block: "center" });
     $("#restore").onclick = () =>
       changeFolder(id, trash ? "trashed" : "archived", true);
     return;
@@ -95,23 +108,8 @@ function edit(id = "", parent = "", startDay = today) {
       esc(p.step) +
       '"></label><label>Notatki<textarea id="notes" rows="2">' +
       esc(p.notes) +
-      '</textarea></label><label>Nowa aktywność na dziś<input id="entry" placeholder="Co udało się zrobić?"></label>' +
-      (p.log.length
-        ? "<details><summary>Historia aktywności (" +
-          p.log.length +
-          ")</summary>" +
-          p.log
-            .map(
-              (l) =>
-                '<div class="log">' +
-                fmt(l.d, true) +
-                " · " +
-                esc(l.t) +
-                "</div>",
-            )
-            .join("") +
-          "</details>"
-        : "") +
+      `</textarea></label><div class="activityEntry"><label>Nowa aktywność<input id="entry" placeholder="Co udało się zrobić?"></label><label>Data aktywności<input type="date" id="entryDate" required min="${iso(first)}" max="${iso(today)}" value="${iso(today)}"></label></div>` +
+      activityHistory(p.log, selected) +
       '<div class="actions flex">' +
       (id
         ? '<button type="button" class="danger plain" id="remove">Do kosza</button><button type="button" id="archive">Archiwizuj</button><button type="button" id="duplicate">Duplikuj</button>' +
@@ -122,6 +120,7 @@ function edit(id = "", parent = "", startDay = today) {
         : "") +
       '<button class="primary push" type="submit" id="save">Zapisz</button></div></form>',
   );
+  dialog.querySelector(".highlight")?.scrollIntoView({ block: "center" });
   const iconSelect = $("#icon");
   iconSelect.insertAdjacentHTML(
     "beforebegin",
@@ -201,19 +200,34 @@ function edit(id = "", parent = "", startDay = today) {
       $("#name").focus();
       return;
     }
-    let note = $("#entry").value.trim(),
-      q = {
-        ...p,
-        name,
-        s: s.disabled ? p.s : day(s.value),
-        e: e.disabled ? p.e : e.value ? day(e.value) : null,
-        c,
-        parent: $("#parent")?.value || "",
-        icon: $("#icon").value,
-        step: $("#step").value,
-        notes: $("#notes").value,
-        log: note ? [{ d: today, t: note }, ...p.log] : p.log,
-      };
+    const log = p.log.slice();
+    let changedDay;
+    for (const input of dialog.querySelectorAll("#historyLog input")) {
+      const i = +input.dataset.index,
+        d = day(input.value);
+      if (d !== log[i].d) {
+        log[i] = { ...log[i], d };
+        changedDay = d;
+      }
+    }
+    const note = $("#entry").value.trim();
+    if (note) {
+      changedDay = day($("#entryDate").value);
+      log.unshift({ d: changedDay, t: note });
+    }
+    if (changedDay !== undefined) log.sort((a, b) => b.d - a.d);
+    let q = {
+      ...p,
+      name,
+      s: s.disabled ? p.s : day(s.value),
+      e: e.disabled ? p.e : e.value ? day(e.value) : null,
+      c,
+      parent: $("#parent")?.value || "",
+      icon: $("#icon").value,
+      step: $("#step").value,
+      notes: $("#notes").value,
+      log,
+    };
     const issue = readFields(q);
     if (issue) {
       alert(issue);
@@ -224,9 +238,15 @@ function edit(id = "", parent = "", startDay = today) {
       focus = q.s;
       clearFilters();
     }
+    if (!tab && changedDay !== undefined) {
+      const grid = $(".grid");
+      const at = x(changedDay + 0.5) - (grid?.scrollLeft ?? 0);
+      if (!grid || at < leftW + 16 || at > grid.clientWidth - 16)
+        focus = changedDay;
+    }
     if (await save(id ? data.map((a) => (a === p ? q : a)) : [...data, q])) {
       if (v.submitter?.id === "child") edit("", q.id);
-      else if (!id) locate(q.id);
+      else if (!id || changedDay !== undefined) locate(q.id);
     }
   };
   $("dialog form").onkeydown = (ev) => {
@@ -239,12 +259,18 @@ function edit(id = "", parent = "", startDay = today) {
 }
 function locate(id) {
   let row = $('[data-id="' + id + '"]')?.parentElement;
-  if (row) $(".grid").scrollTop = row.offsetTop - 70;
+  const grid = $(".grid");
+  if (
+    row &&
+    (row.offsetTop < grid.scrollTop + 65 ||
+      row.offsetTop + row.offsetHeight > grid.scrollTop + grid.clientHeight)
+  )
+    grid.scrollTop = row.offsetTop - 70;
 }
 $("#help").onclick = () =>
   modal(
     "Jak korzystać z Timefolio",
-    "<p>Kliknij nazwę lub pasek, aby edytować projekt. W szczegółach możesz dodać podprojekt. Możesz ustawić niezależne daty lub wyliczyć zakres z podprojektów. Przeciągaj uchwyt ⠿ między projektami tego samego rodzica, aby zmienić kolejność.</p><p>Przeciągnij środek paska, żeby go przesunąć. Krawędzie zmieniają daty. Przy bardzo krótkim pasku wybierz skalę Dni lub wpisz daty ręcznie.</p><p>Przy automatycznym statusie pusty koniec podąża za dzisiejszą datą. Przyszły początek oznacza plan. Stały koniec do dziś włącznie oznacza zakończenie.</p><p>Przewijaj poziomo gestem lub Shift + kółko myszy. Dwuklik w pustym miejscu wiersza tworzy projekt. Ctrl+Z cofa ostatnią zmianę.</p><p>Przegląd liczy również podprojekty. Czas od ostatniego wpisu liczymy od startu, jeśli historia jest pusta.</p>",
+    "<p>Kliknij nazwę lub pasek, aby edytować projekt. W szczegółach możesz dodać podprojekt. Możesz ustawić niezależne daty lub wyliczyć zakres z podprojektów. Przeciągaj uchwyt ⠿ między projektami tego samego rodzica, aby zmienić kolejność.</p><p>Przeciągnij środek paska, żeby go przesunąć. Krawędzie zmieniają daty. Przy bardzo krótkim pasku wybierz skalę Dni lub wpisz daty ręcznie.</p><p>Przy automatycznym statusie pusty koniec podąża za dzisiejszą datą. Przyszły początek oznacza plan. Stały koniec do dziś włącznie oznacza zakończenie.</p><p>Fioletowy punkt oznacza aktywność. Liczba wskazuje kilka wpisów w tym samym dniu lub blisko siebie. Kliknij znacznik, zmień datę w historii i wybierz Zapisz. Skala Dni rozdziela sąsiednie daty.</p><p>Przewijaj poziomo gestem lub Shift + kółko myszy. Dwuklik w pustym miejscu wiersza tworzy projekt. Ctrl+Z cofa ostatnią zmianę.</p><p>Przegląd liczy również podprojekty. Czas od ostatniego wpisu liczymy od startu, jeśli historia jest pusta.</p>",
   );
 $("#backup").onclick = () =>
   modal(
