@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pl">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>LifeTrack • Projekty</title>
+  <link rel="stylesheet" href="app.css" />
+  <body>
+    <section id="gate">
+      <form class="panel" id="login">
+        <div class="logo flex">
+          <i><b></b><b></b><b></b></i>LifeTrack
+        </div>
+        <h1>Twoje projekty</h1>
+        <p class="muted">Zaloguj się, aby otworzyć oś czasu.</p>
+        <label
+          >Adres e-mail<input
+            id="email"
+            type="email"
+            required
+            autocomplete="username"
+        /></label>
+        <label
+          >Hasło<input
+            id="password"
+            type="password"
+            required
+            autocomplete="current-password"
+        /></label>
+        <button disabled class="primary" id="enter">Zaloguj się</button>
+        <p id="message" role="status"></p>
+        <button hidden id="retry" type="button">Wyloguj się</button>
+      </form>
+    </section>
+    <div id="sync" role="status"></div>
+    <header>
+      <div class="logo flex">
+        <i><b></b><b></b><b></b></i>LifeTrack
+      </div>
+      <nav></nav>
+      <button class="push plain" id="backup" title="Kopie zapasowe"></button
+      ><button class="plain" id="help" title="Pomoc"></button
+      ><button class="plain" id="logout">Wyloguj</button>
+    </header>
+    <main>
+      <div class="top">
+        <h1></h1>
+        <span class="tag"></span><button class="primary push" id="add"></button>
+      </div>
+      <div id="cards"></div>
+      <section class="panel">
+        <div class="tools"></div>
+        <div id="view"></div>
+        <div class="foot"></div>
+      </section>
+    </main>
+    <dialog></dialog>
+    <input type="file" accept=".json" hidden id="file" />
+    <div id="tip" hidden></div>
+    <script src="client.js"></script>
+    <script src="app.js"></script>
+    <script src="timeline.js"></script>
+    <script src="editor.js"></script>
+    <script src="account.js"></script>
+  </body>
+</html>

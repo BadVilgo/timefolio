@@ -1,0 +1,14 @@
+{
+  "dependencies": {
+    "@supabase/supabase-js": "2.121.0",
+    "esbuild": "0.28.2"
+  },
+  "name": "lifetrack-online",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "engines": {
+    "node": "24.x"
+  }
+}

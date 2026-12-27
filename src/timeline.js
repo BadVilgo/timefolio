@@ -1,0 +1,254 @@
+let px, leftW, width, limit;
+function go(d) {
+  focus = Math.max(first, Math.min(last, d));
+  draw();
+}
+function shiftView(n) {
+  go(focus + n * [7, 28, 30, 365][scale]);
+}
+function x(d) {
+  return leftW + (d - first) * px;
+}
+function timeline(a) {
+  let top = $(".grid")?.scrollTop || 0;
+  view.innerHTML =
+    '<div class="grid"><div class="sheet"><div class="item head"><div class="name">Nazwa projektu<button title="Zwiń lub rozwiń wszystkie" class="plain push" onclick="toggleAll()">' +
+    ic("down") +
+    '</button></div><div id="ticks"></div></div><div id="lines"></div><div class="now"></div></div></div>';
+  let g = $(".grid"),
+    sheet = $(".sheet");
+  leftW = $(".name").offsetWidth;
+  width = g.clientWidth - leftW;
+  px = [49, 16, Math.max(4.5, width / 164), 1.2][scale];
+  limit = Math.min(
+    last,
+    Math.max(today + 1100, focus + 1100, ...data.map((p) => end(p) + 400)),
+  );
+  sheet.style.width = x(limit + 1) + "px";
+  $(".now").style.left = x(today + 0.5) + "px";
+  let rows = "",
+    matches = new Set(a.flatMap((p) => [p.id, p.parent]));
+  for (let p of data.filter((p) => !p.parent && matches.has(p.id))) {
+    let kids = data.filter((k) => k.parent === p.id && matches.has(k.id)),
+      show = !collapsed.has(p.id) || !!query || !!filter;
+    rows += row(p, kids.length, show);
+    if (show) for (let k of kids) rows += row(k, 0);
+  }
+  sheet.insertAdjacentHTML("beforeend", rows);
+  for (let b of sheet.querySelectorAll(".bar")) {
+    let p = get(b.dataset.id);
+    position(b, p);
+    b.onpointerdown = (e) => begin(e, b, p);
+    b.onclick = (e) => {
+      if (!e.detail) edit(p.id);
+    };
+  }
+  g.scrollLeft = (focus - first + 0.5) * px - width * offset;
+  g.scrollTop = top;
+  function paint() {
+    let start = first + g.scrollLeft / px,
+      stop = start + (g.clientWidth - leftW) / px;
+    focus = Math.round(start + (width * offset) / px - 0.5);
+    let from = Math.floor(start),
+      to = Math.floor(stop),
+      y = year(from),
+      z = year(to);
+    $(".range").textContent =
+      scale === 3
+        ? y + " – " + z
+        : cap(month(from)) +
+          (y !== z ? " " + y : "") +
+          (month(from) !== month(to) || y !== z ? " – " + month(to) : "") +
+          " " +
+          z;
+    for (let bar of sheet.querySelectorAll(".bar")) {
+      let delta = leftW + g.scrollLeft - bar.offsetLeft;
+      bar.style.setProperty(
+        "--label",
+        Math.max(
+          0,
+          Math.min(delta, bar.offsetWidth - bar.children[1].offsetWidth - 3),
+        ) + "px",
+      );
+    }
+    let line = "",
+      head = "",
+      d = Date.UTC(y, date(from).getUTCMonth(), 1) / MS;
+    while (d <= stop) {
+      let m = date(d).getUTCMonth(),
+        n = Date.UTC(year(d), m + 1, 1) / MS;
+      let labelX = Math.max(x(d), leftW + g.scrollLeft);
+      if ((scale !== 3 || !m) && x(scale === 3 ? d + 365 : n) - labelX > 104)
+        head +=
+          '<div class="month" style="left:' +
+          labelX +
+          'px">' +
+          (scale === 3 ? year(d) : cap(month(d)) + " " + year(d)) +
+          "</div>";
+      line += '<div class="line" style="left:' + x(d) + 'px"></div>';
+      if (scale === 3) head += tick(d + 14, cap(month(d).slice(0, 3)));
+      d = n;
+    }
+    for (d = from; d <= to; d++) {
+      let wd = date(d).getUTCDay();
+      if (scale < 2 && (wd === 6 || !wd))
+        line +=
+          '<div class="line shade" style="left:' +
+          x(d) +
+          "px;width:" +
+          px +
+          'px"></div>';
+      if (scale === 0 || (scale < 3 && wd === 1)) {
+        line += '<div class="line" style="left:' + x(d) + 'px"></div>';
+        if (Math.abs(d - today) * px > 36)
+          head += tick(
+            d + 0.5,
+            (scale === 0
+              ? ["Nd", "Pn", "Wt", "Śr", "Cz", "Pt", "So"][wd] + " "
+              : "") + date(d).getUTCDate(),
+          );
+      }
+    }
+    $("#ticks").innerHTML =
+      head + tick(today + 0.5, "Dziś " + date(today).getUTCDate(), "today");
+    $("#lines").innerHTML = line;
+    if (limit < last && stop > limit - 120) {
+      limit = Math.min(last, limit + 1100);
+      sheet.style.width = x(limit + 1) + "px";
+    }
+  }
+  g.onscroll = paint;
+  paint();
+  g.onwheel = (e) => {
+    if (e.shiftKey && e.deltaY) {
+      e.preventDefault();
+      g.scrollLeft += e.deltaY;
+    }
+  };
+  g.ondblclick = (e) => {
+    if (
+      e.target.classList.contains("item") &&
+      !e.target.classList.contains("head")
+    )
+      edit(
+        "",
+        "",
+        first +
+          Math.floor(
+            (e.clientX - sheet.getBoundingClientRect().left - leftW) / px,
+          ),
+      );
+  };
+}
+function tick(d, t, c = "") {
+  return (
+    '<span class="tick ' + c + '" style="left:' + x(d) + 'px">' + t + "</span>"
+  );
+}
+function toggleAll() {
+  collapsed = collapsed.size ? new Set() : new Set(data.map((p) => p.id));
+  draw();
+}
+function toggle(id) {
+  if (collapsed.has(id)) collapsed.delete(id);
+  else collapsed.add(id);
+  query = filter = "";
+  render();
+}
+function row(p, count, show) {
+  let id = p.id,
+    action = "edit('" + id + "')";
+  return (
+    '<div class="item" style="' +
+    color(p.c) +
+    '"><div class="name">' +
+    (count
+      ? '<button class="arrow" title="Podprojekty" onclick="toggle(\'' +
+        id +
+        "')\">" +
+        ic(show ? "down" : "right") +
+        "</button>"
+      : p.parent
+        ? ""
+        : '<span class="arrow"></span>') +
+    '<button class="open ' +
+    (p.parent ? "sub" : "") +
+    '" title="' +
+    esc(p.name) +
+    '" onclick="' +
+    action +
+    '"><i class="icon">' +
+    (p.parent ? "" : ic(p.icon)) +
+    "</i><span>" +
+    esc(p.name) +
+    '</span></button><button class="more" title="Szczegóły projektu" onclick="' +
+    action +
+    '">' +
+    ic("more") +
+    '</button></div><button class="bar" data-id="' +
+    id +
+    '"><i data-side="start"></i><span></span><i data-side="end"></i></button></div>'
+  );
+}
+function position(b, p) {
+  let w = Math.max(7, (end(p) - p.s + 1) * px);
+  b.style.left = x(p.s) + "px";
+  b.style.width = w + "px";
+  b.style.visibility = "visible";
+  b.children[1].style.visibility = w < 43 ? "hidden" : "visible";
+  b.title = p.name + " • " + range(p);
+  b.className = "bar " + ["", "future", "done"][status(p)];
+  b.children[1].textContent = (status(p) === 2 ? "✓ " : "") + p.name;
+  for (let i of b.querySelectorAll("i"))
+    i.style.width = Math.min(w * 0.26, 11) + "px";
+}
+function begin(e, b, p) {
+  if (e.button || drag) return;
+  e.preventDefault();
+  b.setPointerCapture(e.pointerId);
+  let side = e.target.dataset.side,
+    copy = { ...p },
+    moved = false;
+  drag = () => finish(true);
+  function finish(cancel) {
+    b.onpointermove =
+      b.onpointerup =
+      b.onpointercancel =
+      b.onlostpointercapture =
+        null;
+    tip.hidden = true;
+    drag = null;
+    position(b, p);
+    if (cancel) return;
+    if (!moved) edit(p.id);
+    else if (copy.s !== p.s || copy.e !== p.e)
+      save(data.map((v) => (v === p ? copy : v)));
+  }
+  b.onpointermove = (v) => {
+    let dx = v.clientX - e.clientX;
+    if (!moved && Math.abs(dx) < 4) return;
+    moved = true;
+    let delta = Math.round(dx / px);
+    if (side === "end") copy.e = Math.min(last, Math.max(p.s, end(p) + delta));
+    else {
+      let max =
+        p.e === null
+          ? p.s > today
+            ? last
+            : today
+          : side
+            ? p.e
+            : last - (p.e - p.s);
+      copy.s = Math.min(max, Math.max(first, p.s + delta));
+      if (!side && p.e !== null) copy.e = p.e + copy.s - p.s;
+    }
+    position(b, copy);
+    tip.textContent = range(copy);
+    tip.hidden = false;
+    tip.style.left =
+      Math.max(0, Math.min(innerWidth - 210, v.clientX - 70)) + "px";
+    tip.style.top = Math.max(0, v.clientY - 52) + "px";
+  };
+  b.onpointerup = () => finish(false);
+  b.onpointercancel = b.onlostpointercapture = () => finish(true);
+}
