@@ -451,3 +451,52 @@ test("publiczne SEO i podgląd linku bez JavaScript", async ({ browser }) => {
   ).toBe(root);
   await page.close();
 });
+
+test("dotykowa oś na telefonach, szerokość i tryb ikon", async ({
+  browser,
+}) => {
+  const page = await browser.newPage({
+    isMobile: true,
+    hasTouch: true,
+    viewport: { width: 390, height: 844 },
+  });
+  board.projects = [
+    { ...project, name: "Projekt z bardzo długą nazwą do zawijania", log: [] },
+  ];
+  await load(page);
+  await sign(page);
+  for (const size of [320, 360, 390, 430]) {
+    await page.setViewportSize({ width: size, height: 800 });
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () => leftW === document.querySelector(".name").offsetWidth,
+        ),
+      )
+      .toBe(true);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(size);
+    expect(await page.evaluate(() => leftW)).toBeLessThan(size * 0.32);
+    const days = await page.evaluate(() => width / px);
+    expect(days).toBeGreaterThan(70);
+    await page.tap(".toggleNames");
+    await expect(page.locator(".grid")).toHaveClass(/iconsOnly/);
+    expect(await page.evaluate(() => leftW)).toBe(44);
+    await expect(page.locator(".open")).toHaveAccessibleName(
+      board.projects[0].name,
+    );
+    await page.tap(".open");
+    await expect(page.locator("#name")).toHaveValue(board.projects[0].name);
+    await page.tap("[title=Zamknij]");
+    await page.tap(".toggleNames");
+  }
+  for (const i of ["0", "1", "2", "3"]) {
+    await page.selectOption("[aria-label=Skala]", i);
+    await expect(page.locator(".today")).toBeInViewport();
+  }
+  await page.tap("#filtersBtn");
+  await expect(page.locator("#folder")).toBeVisible();
+  await expect(page.locator("#state")).toBeVisible();
+  await page.close();
+});

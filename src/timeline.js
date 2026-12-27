@@ -1,4 +1,11 @@
 let px, leftW, width, limit;
+const phone = matchMedia("(max-width: 600px)");
+let iconsOnly = false;
+function toggleNames() {
+  iconsOnly = !iconsOnly;
+  draw();
+  $(".toggleNames")?.focus({ preventScroll: true });
+}
 function go(d) {
   focus = Math.max(first, Math.min(last, d));
   draw();
@@ -45,14 +52,23 @@ function activityMarkers(row, p) {
 function timeline(a) {
   let top = $(".grid")?.scrollTop || 0;
   view.innerHTML =
-    '<div class="grid"><div class="sheet"><div class="item head"><div class="name">Nazwa projektu<button title="Zwiń lub rozwiń wszystkie" class="plain push" onclick="toggleAll()">' +
+    '<div class="grid' +
+    (phone.matches && iconsOnly ? " iconsOnly" : "") +
+    '"><div class="sheet"><div class="item head"><div class="name">' +
+    (phone.matches
+      ? `<button class="toggleNames" aria-label="${iconsOnly ? "Pokaż nazwy projektów" : "Zwiń nazwy do ikon"}" aria-expanded="${!iconsOnly}" onclick="toggleNames()">${iconsOnly ? "" : "Projekt"}${ic(iconsOnly ? "right" : "left")}</button>`
+      : "Nazwa projektu") +
+    '<button title="Zwiń lub rozwiń wszystkie" class="plain push" onclick="toggleAll()">' +
     ic("down") +
     '</button></div><div id="ticks"></div></div><div id="lines"></div><div class="now"></div></div></div>';
   let g = $(".grid"),
     sheet = $(".sheet");
   leftW = $(".name").offsetWidth;
   width = g.clientWidth - leftW;
-  px = [49, 16, Math.max(4.5, width / 164), 1.2][scale];
+  const mobile = phone.matches;
+  px = mobile
+    ? [37, 11, 2.9, 0.86][scale]
+    : [49, 16, Math.max(4.5, width / 164), 1.2][scale];
   limit = Math.min(
     last,
     Math.max(
@@ -113,13 +129,28 @@ function timeline(a) {
     $(".range").textContent =
       scale === 3
         ? y + " – " + z
-        : cap(month(from)) +
-          (y !== z ? " " + y : "") +
-          (month(from) !== month(to) || y !== z ? " – " + month(to) : "") +
-          " " +
-          z;
+        : mobile
+          ? cap(month(from).slice(0, 3)) +
+            (y !== z ? " ’" + String(y).slice(-2) : "") +
+            (month(from) !== month(to) || y !== z
+              ? " – " + month(to).slice(0, 3)
+              : "") +
+            (y !== z ? " ’" + String(z).slice(-2) : " " + z)
+          : cap(month(from)) +
+            (y !== z ? " " + y : "") +
+            (month(from) !== month(to) || y !== z ? " – " + month(to) : "") +
+            " " +
+            z;
     for (let bar of sheet.querySelectorAll(".bar")) {
       let delta = leftW + g.scrollLeft - bar.offsetLeft;
+      if (mobile && iconsOnly) {
+        const visible = Math.min(
+          bar.offsetWidth - Math.max(0, delta),
+          width + Math.min(0, delta),
+        );
+        bar.children[1].style.maxWidth = Math.max(0, visible) + "px";
+        bar.children[1].style.visibility = visible < 43 ? "hidden" : "visible";
+      }
       bar.style.setProperty(
         "--label",
         Math.max(
@@ -135,15 +166,23 @@ function timeline(a) {
       let m = date(d).getUTCMonth(),
         n = Date.UTC(year(d), m + 1, 1) / MS;
       let labelX = Math.max(x(d), leftW + g.scrollLeft);
-      if ((scale !== 3 || !m) && x(scale === 3 ? d + 365 : n) - labelX > 104)
+      if (
+        (scale !== 3 || !m) &&
+        x(scale === 3 ? d + 365 : n) - labelX > (mobile ? 48 : 104)
+      )
         head +=
           '<div class="month" style="left:' +
           labelX +
           'px">' +
-          (scale === 3 ? year(d) : cap(month(d)) + " " + year(d)) +
+          (scale === 3
+            ? year(d)
+            : mobile
+              ? cap(month(d).slice(0, 3))
+              : cap(month(d)) + " " + year(d)) +
           "</div>";
       line += '<div class="line" style="left:' + x(d) + 'px"></div>';
-      if (scale === 3) head += tick(d + 14, cap(month(d).slice(0, 3)));
+      if (scale === 3 && (!mobile || Math.abs(d + 14.5 - today) * px > 36))
+        head += tick(d + 14, cap(month(d).slice(0, 3)));
       d = n;
     }
     for (d = from; d <= to; d++) {
@@ -157,7 +196,10 @@ function timeline(a) {
           'px"></div>';
       if (scale === 0 || (scale < 3 && wd === 1)) {
         line += '<div class="line" style="left:' + x(d) + 'px"></div>';
-        if (Math.abs(d - today) * px > 36)
+        if (
+          Math.abs(d - today) * px > 36 &&
+          (!mobile || x(d + 0.5) - g.scrollLeft > leftW + 10)
+        )
           head += tick(
             d + 0.5,
             (scale === 0
@@ -235,6 +277,8 @@ function row(p, count, show) {
     (p.parent
       ? 'sub" style="padding-left:' + Math.min(32, p.depth * 9) + "px"
       : "") +
+    '" aria-label="' +
+    esc(p.name) +
     '" title="' +
     esc(p.name) +
     '" onclick="' +
@@ -260,11 +304,15 @@ function position(b, p) {
   b.style.visibility = "visible";
   b.children[1].style.visibility = w < 43 ? "hidden" : "visible";
   b.title = p.name + " • " + range(p);
+  b.setAttribute("aria-label", b.title);
+
   b.className = "bar " + (["", "future", "done"][status(p)] || "");
   b.children[1].textContent =
     (status(p) === 2 ? "✓ " : "") +
-    p.name +
-    (p.progress != null ? " · " + p.progress + "%" : "");
+    (!phone.matches || iconsOnly ? p.name : "") +
+    (p.progress != null
+      ? (phone.matches && !iconsOnly ? "" : " · ") + p.progress + "%"
+      : "");
   for (let i of b.querySelectorAll("i"))
     i.style.width = Math.min(w * 0.26, 11) + "px";
 }

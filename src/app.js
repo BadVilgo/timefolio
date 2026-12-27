@@ -178,6 +178,7 @@ function render() {
     (tree.ordered.filter((p) => !p.parent && !p.bin).length === 1
       ? "główny"
       : "głównych");
+  $("main").classList.toggle("timeView", !tab);
   $(".tools").innerHTML =
     (!tab
       ? '<button onclick="go(today)">' +
@@ -202,7 +203,7 @@ function render() {
       : "");
   $(".tools").insertAdjacentHTML(
     "beforeend",
-    `<select aria-label="Lista" onchange="criteria.folder=+this.value;draw()">${options(folders, criteria.folder)}</select><button id="filtersBtn" onclick="filterPanel()">Filtry i widoki${criteria.category || criteria.tag || criteria.year || criteria.priority !== "" ? " •" : ""}</button>`,
+    `<select aria-label="Lista" onchange="criteria.folder=+this.value;draw()">${options(folders, criteria.folder)}</select><button id="filtersBtn" onclick="filterPanel()">Filtry<span> i widoki</span>${criteria.folder || filter || criteria.category || criteria.tag || criteria.year || criteria.priority !== "" ? " •" : ""}</button>`,
   );
   $(".foot").innerHTML =
     '<button id="undo" title="Cofnij (Ctrl+Z)" class="plain" onclick="undo()" ' +

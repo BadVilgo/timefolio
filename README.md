@@ -37,3 +37,7 @@ Data nowej aktywności jest domyślnie ustawiona na dziś. Możesz wybrać wcze�
 ## SEO i udostępnianie
 
 Publiczna strona główna zawiera opis aplikacji, adres kanoniczny, WebSite JSON-LD, Open Graph i kartę dużego obrazu. Mapa strony obejmuje wyłącznie publiczny adres główny. Po zmianie domeny zaktualizuj src/index.html, src/robots.txt, src/sitemap.xml, testy i adresy powrotu w Supabase. Grafika timefolio-share.png ma 1200 × 630 px i zawiera wyłącznie przykładowe dane. Odtworzysz ją lokalnie poleceniem `node scripts/share.mjs`, a następnie `npm run build`.
+
+## Oś czasu na telefonie
+
+Do 600 px szerokości ekranu nazwy zajmują około 29% szerokości. Dotknij nagłówka „Projekt ‹”, żeby zostawić tylko ikony i przenieść nazwy na paski. Strzałka „›” przywraca kolumnę z nazwami. W trybie ikon dotknięcie ikony otwiera szczegóły. Aby zmienić kolejność lub rozwinąć podprojekty, przywróć nazwy. Wybór listy i statusu znajdziesz w „Filtry i widoki”. Na najmniejszych ekranach przycisk ma etykietę „Filtry”.

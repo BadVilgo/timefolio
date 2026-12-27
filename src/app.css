@@ -919,3 +919,202 @@ dialog {
     font-size: 16px;
   }
 }
+
+#filtersBtn {
+  gap: 0;
+  white-space: pre;
+}
+@media (max-width: 600px) {
+  body {
+    --left: clamp(98px, 29vw, 146px);
+    --row: 46px;
+  }
+  main.timeView {
+    padding: 10px 6px;
+  }
+  .timeView .top {
+    margin: 0 4px 10px;
+  }
+  .timeView .tools {
+    display: grid;
+    grid-template-columns: auto 34px 34px minmax(0, 1fr) 92px auto;
+    gap: 4px;
+    padding: 7px;
+  }
+  .timeView .tools .plain {
+    width: 34px;
+  }
+  .timeView .tools .range {
+    grid-column: 4/-1;
+    text-align: right;
+    padding-right: 2px;
+    white-space: nowrap;
+  }
+  .timeView .tools [aria-label="Status"],
+  .timeView .tools [aria-label="Lista"] {
+    display: none;
+  }
+  .timeView .tools .box {
+    grid-column: 1/5;
+    padding: 0 8px;
+    min-width: 0;
+  }
+  .timeView .tools #filtersBtn {
+    padding: 0 8px;
+  }
+  .grid.iconsOnly .bar span {
+    min-width: 0;
+    flex-shrink: 0;
+  }
+  .grid .name .open:focus-visible {
+    outline-offset: -2px;
+  }
+  .grid {
+    max-height: calc(100dvh - 301px);
+  }
+  .grid .head {
+    height: 52px;
+  }
+  .grid .month {
+    padding: 5px 7px;
+    font-size: 12px;
+  }
+  .grid .tick {
+    font-size: 10px;
+    bottom: 4px;
+  }
+  .grid .now {
+    top: 50px;
+  }
+  .grid .bar {
+    height: 26px;
+    font-size: 11px;
+    border-radius: 6px;
+  }
+  .grid .bar span {
+    padding: 0 9px;
+  }
+  .grid .name {
+    padding: 0 4px;
+    gap: 1px;
+  }
+  .grid .name .open {
+    height: 100%;
+    gap: 3px;
+    line-height: 1.15;
+  }
+  .grid .name .open span {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow-wrap: anywhere;
+  }
+  .grid .name .arrow {
+    width: 21px;
+    min-height: 40px;
+    justify-content: center;
+    flex: none;
+  }
+  .grid .name .grip {
+    min-width: 14px;
+    font-size: 15px;
+    min-height: 38px;
+  }
+  .grid .name .icon {
+    width: 18px;
+    height: 18px;
+    border-radius: 6px;
+  }
+  .grid .name .icon svg {
+    width: 13px;
+    height: 13px;
+  }
+  .grid .name .arrow:not(:empty) + .open .icon,
+  .grid .name .sub .icon {
+    display: none;
+  }
+  .grid .name .sub {
+    padding-left: clamp(0px, 1vw, 6px) !important;
+  }
+  .grid .sub:before {
+    width: 7px;
+    height: 8px;
+  }
+  .grid .head .name {
+    padding: 0 4px;
+  }
+  .head .name .toggleNames {
+    flex: 1;
+    justify-content: center;
+    gap: 1px;
+    color: var(--accent);
+    height: 100%;
+    font-size: 12px;
+  }
+  .grid .head .name .plain {
+    width: 26px;
+    justify-content: center;
+    height: 100%;
+  }
+  .grid.iconsOnly {
+    --left: 44px;
+  }
+  .grid.iconsOnly .name :is(.grip, .arrow, .plain, .open span),
+  .grid.iconsOnly .sub:before {
+    display: none !important;
+  }
+  .grid.iconsOnly .name .open {
+    padding: 0 !important;
+    justify-content: center;
+  }
+  .grid.iconsOnly .name .open .icon {
+    display: grid !important;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+  }
+  .grid.iconsOnly .name .icon svg {
+    width: 16px;
+    height: 16px;
+  }
+  .grid .activityMarker {
+    top: -2px;
+  }
+  .timeView .foot {
+    font-size: 10px;
+    gap: 6px;
+    padding: 5px 7px;
+  }
+  .timeView .foot span:last-child {
+    display: none;
+  }
+  .timeView .foot .push {
+    display: none;
+  }
+}
+@media (max-width: 380px) {
+  .timeView #filtersBtn span {
+    display: none;
+  }
+  .timeView .foot {
+    gap: 4px;
+  }
+  .timeView .foot b {
+    width: 10px;
+  }
+  .timeView .tools .range {
+    font-size: 11px;
+  }
+
+  .timeView .foot > span:first-of-type,
+  .timeView .foot > span:nth-of-type(2),
+  .timeView .foot > span:nth-of-type(3) {
+    display: none;
+  }
+  .timeView .foot > span:nth-of-type(4) {
+    font-size: 11px;
+    gap: 4px;
+    margin-left: auto;
+  }
+}

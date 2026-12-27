@@ -36,3 +36,10 @@ Wdrożenie 6ec07f4 zweryfikowane pod domeną produkcyjną. Wszystkie 9 plików z
 - [x] Tytuł, opis, adres kanoniczny, WebSite JSON-LD, robots.txt i mapa publicznej strony.
 - [x] Open Graph i karta z obrazem PNG 1200 × 630 bez danych użytkowników.
 - [x] Kompilacja i 14/14 testów Chrome, w tym odczyt metadanych bez JavaScriptu. Test nie potwierdza włączenia strony do indeksu Google.
+
+Wdrożenie 22476f7 zweryfikowane pod domeną produkcyjną. Wszystkie 12 plików zgodne z kompilacją, w tym PNG, sitemap.xml i robots.txt. HTTP 200 bez nagłówka blokującego indeksację.
+
+## 1.2.3 • Mobilna oś czasu
+
+- [x] Węższa kolumna z nazwami, opcjonalne zwinięcie do ikon, dwa rzędy narzędzi, mniejsze paski i mobilne skale. Zmiany dotyczą widoku osi do 600 px.
+- [x] Build i 15/15 testów Chrome z symulowanym API. Test dotyku w emulacji 320, 360, 390 i 430 px. Przy 390 px szerokość kalendarza wzrosła z 202 do 263 px lub 332 px po zwinięciu nazw.
