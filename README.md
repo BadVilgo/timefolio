@@ -1,49 +1,46 @@
 # Timefolio
 
-Polska oś czasu projektów. Produkcja [timefolio-delta.vercel.app](https://timefolio-delta.vercel.app/), repozytorium BadVilgo/timefolio, gałąź main. [Postęp i testy](PLAN.md).
+**Twoje projekty na jednej osi czasu.**
 
-## Uruchomienie
+Kiedy ostatnio udało Ci się usiąść do włoskiego? Czy uruchomienie sklepu zbiegnie się z wyjazdem? Co jeszcze zostało do zrobienia przed publikacją nowej strony?
 
-Node 24 i npm ci. Ustaw SUPABASE_URL i SUPABASE_PUBLISHABLE_KEY dla lokalnego środowiska lub Vercel Preview. Uruchom npm run build i serwuj dist przez HTTP na localhost. Tylko produkcja ma domyślne wartości publiczne. Vercel używa vercel.json. Nie dodawaj sekretów do kodu ani do katalogu dist.
+Timefolio to polska aplikacja do planowania projektów i zapisywania postępów. Na jednej osi zobaczysz, które sprawy toczą się równolegle. Gdy wrócisz do projektu po kilku tygodniach, historia aktywności i zapisany następny krok pomogą Ci zacząć dokładnie tam, gdzie skończyła się praca.
 
-Po kompilacji uruchom npm test (Chrome, opcjonalnie CHROME_CHANNEL). Playwright przechwytuje ruch przeglądarki, używa fikcyjnych danych i symuluje odpowiedzi API. Bez integracji z zewnętrznym serwisem testowym.
+**[Otwórz Timefolio →](https://timefolio-delta.vercel.app/)**
 
-## Supabase
+![Przykładowa oś czasu w Timefolio. Obok prac nad stroną pracowni widać treningi, naukę włoskiego i wyjazd do Toskanii.](docs/os-czasu.png)
 
-Dla nowej bazy użyj supabase/setup.sql. Produkcja ma już tabelę lifetrack_boards z RLS. Jeden wiersz JSON na konto, zapis warunkowy po revision, odczyt co 15 sekund i po powrocie do karty. Przy konflikcie skopiuj treść formularza przed odświeżeniem.
+## Co zyskujesz na co dzień?
 
-Włącz rejestrację, Email i potwierdzanie adresu. W Authentication → URL Configuration ustaw Site URL i dopuszczony powrót na https://timefolio-delta.vercel.app/ . Używaj osobnego projektu dla testów. Sprawdź doręczanie potwierdzeń, ponownej wysyłki i resetów. [Domyślna poczta Supabase](https://supabase.com/docs/guides/auth/auth-smtp) obsługuje wyłącznie adresy zespołu. Nie wyłączaj potwierdzeń w celu obejścia tego ograniczenia.
+### Widzisz, ile masz na głowie
 
-Profil przechowuje imię i wybrany awatar w metadanych. Funkcja Supabase delete-account w supabase/functions wymaga własnego tokena, świeżego logowania (10 minut), adresu konta i potwierdzenia USUŃ. Weryfikuje użytkownika przez Auth w samej funkcji (verify_jwt=false na bramie), wylogowuje wszystkie sesje i usuwa wyłącznie zweryfikowane konto. ON DELETE CASCADE usuwa jego tablicę. Klucz administracyjny pozostaje w funkcji.
+Zanim przyjmiesz kolejne zlecenie, przełącz oś na miesiące i sprawdź, co już masz w planach. W skali dni dopracujesz szczegóły. W skali lat zobaczysz, jak zmieniały się Twoje zajęcia. Jeśli termin się przesunie, przeciągnij pasek, porównaj daty i zatwierdź zmianę.
 
-## Kopie
+### Wiesz, od czego zacząć po przerwie
 
-Pobierz JSON przed importem. Import zastępuje całą tablicę. Akceptowane są kopie Timefolio i LifeTrack v1. Nie dodawaj eksportów ani prywatnych danych do Git. Oryginał offline pozostaw bez zmian.
+Po rozmowie z klientem zapisz w aktywności „Zdjęcia produktów zaakceptowane”, a w polu **Następny krok** wpisz „Dodać zdjęcia do sklepu”. Na osi pojawi się fioletowy punkt. Kliknij go, żeby wrócić do wpisu. Jeśli uzupełniasz historię po kilku dniach, możesz wskazać datę, kiedy coś faktycznie się wydarzyło.
 
-## Organizowanie projektów w 1.2
+### Łatwiej zauważasz sprawy, które utknęły
 
-- W szczegółach wpisz nową kategorię lub wybierz istniejącą. Tagi oddziel przecinkami. Ustaw priorytet, procent realizacji, gwiazdkę i ikonę. Przy przyciskach kolorów widać podgląd ikony.
-- Na osi i w Projektach przeciągaj uchwyt ⠿ na inny projekt tego samego rodzica. Rodzica zmienisz w edytorze. Nie można wskazać własnego potomka. Przegląd zachowuje kolejność według statusu i aktywności.
-- Zakres z podprojektów wylicza daty od najwcześniejszego początku do końca ostatniego podprojektu w tej samej grupie. Otwarty projekt wydłuża się do dziś. Wyłączenie obliczeń przywraca ręczne daty. Zmieniaj paski dzieci, kiedy zakres rodzica jest obliczany.
-- Przyszły start oznacza plan. Koniec do dzisiaj włącznie oznacza zakończenie. Wybór zakończenia bez daty wpisuje dziś. Ręczne stany Oczekuje, Wstrzymany, Zablokowany i Anulowany mają pierwszeństwo do przełączenia na status z dat.
-- Duplikowanie kopiuje bieżącą gałąź z nowymi identyfikatorami. Archiwum i kosz zachowują dane. Wybierz odpowiednią listę, kliknij nazwę, a potem Przywróć. Operacja dotyczy również podprojektów i wymaganych przodków.
-- Filtry i widoki łączą zapytanie, status, listę, kategorię, tag, priorytet, rok zakończenia, sposób kolorowania, zakładkę i skalę. Nazwa zapisuje widok lub zastępuje widok o tej samej nazwie. Preferencje trafiają do metadanych profilu poza kopią projektów. Łączny rozmiar zapisanych widoków ograniczono do 3500 bajtów.
-- Przed importem na niepustą tablicę aplikacja dodatkowo inicjuje pobranie kopii. Sprawdź zapis pliku w przeglądarce. Stare kopie JSON v1 są obsługiwane. Starsze aplikacje mogą nie rozumieć nowych ikon i wielopoziomowych danych.
+W zakładce **Przegląd** sprawdzisz, ile aktywnych projektów od 30 dni nie ma nowego wpisu i ile wciąż czeka na określenie następnego kroku. W **Projektach** możesz też zapisać osobny widok spraw ze statusem „Oczekuje” i wracać do niego przed kolejną rundą telefonów.
 
-## Aktywności na osi
+## Jak wykorzystać Timefolio?
 
-Data nowej aktywności jest domyślnie ustawiona na dziś. Możesz wybrać wcześniejszą datę od 1 stycznia 2025 r. lub rozwinąć historię i zmienić datę istniejącego wpisu. Zatwierdź przyciskiem Zapisz. Zmiana daty nie przesuwa projektu. Znacznik nad paskiem otwiera historię i wyróżnia wpisy. Licznik grupuje wpisy z jednego dnia i sąsiednich dat przy małym powiększeniu. W skali Dni różne daty są zawsze oddzielne.
+| Co planujesz? | Jak zacząć? |
+| --- | --- |
+| **Zlecenia dla klientów** | Podziel realizację na etapy, oznacz priorytety i zapisz, które materiały czekają na akceptację. |
+| **Remont mieszkania** | Dodaj kuchnię, łazienkę i salon jako podprojekty. Pozwól, by ich daty wyznaczały zakres całego remontu. |
+| **Naukę języka** | Zostaw datę końca pustą. Pasek będzie wydłużał się do dziś, a wpisy pokażą kolejne przeczytane książki i odbyte rozmowy. |
+| **Przygotowania do zawodów** | Zaznacz okres treningów, zapisuj wyniki i sprawdź, jak przygotowania układają się obok pracy i wyjazdów. |
 
-## SEO i udostępnianie
+## Pierwszy projekt w trzech krokach
 
-Publiczna strona główna zawiera opis aplikacji, adres kanoniczny, WebSite JSON-LD, Open Graph i kartę dużego obrazu. Mapa strony obejmuje wyłącznie publiczny adres główny. Po zmianie domeny zaktualizuj src/index.html, src/robots.txt, src/sitemap.xml, testy i adresy powrotu w Supabase. Grafika timefolio-share.png ma 1200 × 630 px i zawiera wyłącznie przykładowe dane. Odtworzysz ją lokalnie poleceniem `node scripts/share.mjs`, a następnie `npm run build`.
+1. [Otwórz aplikację](https://timefolio-delta.vercel.app/) na telefonie lub komputerze i zaloguj się. Jeśli zakładasz konto, potwierdź adres e-mail.
+2. Wybierz **Nowy projekt**, nadaj mu nazwę i ustaw datę rozpoczęcia. Na początek wystarczy jedna rzecz, którą już robisz.
+3. Zapisz ostatnią aktywność i jeden konkretny następny krok. Wybierz **Zapisz** i zobacz swój projekt na osi.
 
-## Oś czasu na telefonie
+Każde konto ma własną, prywatną listę projektów. Możesz zacząć na komputerze i uzupełnić wpis na telefonie. W menu **Kopia danych** pobierzesz swoje projekty jako plik JSON.
 
-Do 600 px szerokości ekranu nazwy zajmują około 29% szerokości. Dotknij nagłówka „Projekt ‹”, żeby zostawić tylko ikony i przenieść nazwy na paski. Strzałka „›” przywraca kolumnę z nazwami. W trybie ikon dotknięcie ikony otwiera szczegóły. Aby zmienić kolejność lub rozwinąć podprojekty, przywróć nazwy. Wybór listy i statusu znajdziesz w „Filtry i widoki”. Na najmniejszych ekranach przycisk ma etykietę „Filtry”.
+---
 
-## Szerokość nazw i potwierdzanie terminów
-
-Na ekranach od 801 px przeciągnij pionową linię między nazwami projektów a kalendarzem. Szerokość może wynosić od 168 px do 65% widoku osi. Dwuklik przywraca ustawienie domyślne. Po przejściu do separatora klawiszem Tab użyj strzałek w lewo i prawo, Home, End lub Enter (reset). Esc anuluje przeciąganie. Preferencja jest lokalna dla konta i przeglądarki. Gdy przeglądarka blokuje pamięć lokalną, ustawienie działa do odświeżenia strony.
-
-Na telefonie i komputerze po przeciągnięciu paska lub jego krawędzi porównaj daty w sekcjach „Obecnie” i „Po zmianie”. Dopiero „Zapisz zmianę” wysyła nowy zakres. Anuluj, krzyżyk lub Esc odrzucają zmianę. Zatwierdzoną zmianę możesz cofnąć przyciskiem „Cofnij”. Ten mechanizm nie zmienia dat wpisów aktywności.
+[Poradnik i konfiguracja](docs/poradnik.md) · [Dziennik zmian i testów](PLAN.md)
