@@ -34,7 +34,9 @@ Na telefonie przytrzymaj pasek, przesuń go i sprawdź daty przed zatwierdzeniem
 
 ### Od pomysłu do planu
 
-W zakładce **Mapy** rozłóż pomysły na kolorowych kartkach. Połącz je strzałkami, żeby rozpisać etapy pracy, warianty decyzji albo przebieg spotkania. Każda mapa ma własną przestrzeń. Możesz do niej wrócić nawet wtedy, gdy jeszcze nie masz projektu.
+W zakładce **Mapy** rozłóż pomysły na kolorowych kartkach. Połącz je strzałkami, żeby rozpisać etapy pracy, warianty decyzji albo przebieg spotkania. Kliknij plus na brzegu kartki, żeby dopisać kolejną myśl i od razu połączyć ją z poprzednią. Podpisz strzałki „Tak” i „Nie”, aby rozrysować decyzję. Gotowy fragment możesz skopiować na inną mapę. [Poznaj skróty i gesty](docs/poradnik.md#mapy).
+
+Każda mapa ma własną przestrzeń. Możesz do niej wrócić nawet wtedy, gdy jeszcze nie masz projektu.
 
 ## Jak wykorzystać Timefolio?
 

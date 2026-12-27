@@ -79,3 +79,19 @@ Wdrożenie 22476f7 zweryfikowane pod domeną produkcyjną. Wszystkie 12 plików 
 - [x] Piąta zakładka, niezależne mapy, kartki, kolory, zmiana rozmiaru, strzałki, cofanie, powiększenie, dopasowanie i gesty dotykowe.
 - [x] Oddzielna tabela timefolio_maps, zapis warunkowy po revision, kolejka offline i kopia przy konflikcie. W Supabase zweryfikowano zapis oraz izolację dwóch właścicieli w transakcji z wycofaniem.
 - [x] Produkcyjny build i 30 testów w Chrome z symulacją API. Sprawdzono dotyk w emulacji mobilnej i szerokości 320–1280 px. Eksport projektów pozostaje niezależny od map.
+
+## Mapy – wysoki priorytet
+
+- [x] Tworzenie połączonych kartek w czterech kierunkach z zachowaniem koloru i rozmiaru.
+- [x] Przeciąganie między kartkami i zmiana obu końców połączenia.
+- [x] Trzy przebiegi linii, styl, kolor, grubość, groty i etykieta.
+- [x] Formatowanie całych kartek, listy i dopasowanie wysokości.
+- [x] Zaznaczanie obszarem, Shift lub trybem wielokrotnego wyboru, edycja grupowa.
+- [x] Kopiowanie grup z połączeniami pomiędzy mapami, duplikowanie, skróty i ponawianie.
+- [x] Wyrównanie, odstępy, opcjonalna siatka i układ grup.
+- [x] Nawigacja, wyszukiwanie, dopasowanie wyboru, pełny ekran i ukrywanie narzędzi.
+- [x] Menu kontekstowe, warstwy i blokowanie pozycji.
+- [x] Paski narzędzi przy krawędziach i zaznaczeniu, tekst i kształty.
+- [x] Obsługa dotyku, gesty, blokada edycji i przesuwanie pola nad klawiaturę.
+
+Build produkcyjny i 36 testów Chrome przeszły, w tym 9 testów Map z symulacją API i dotyku. Klawiatura ekranowa wymaga weryfikacji na fizycznym telefonie. Zachowano dotychczasowe rekordy, opcjonalne właściwości linii są trzecim elementem tablicy połączenia.

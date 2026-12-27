@@ -62,11 +62,35 @@ Strona en.html powstaje przy kompilacji ze słownika scripts/english.mjs. Częś
 
 ## Mapy
 
-Wybierz piątą zakładkę albo Alt + 5. Kliknij **+ Mapa**, wpisz nazwę i zapisz. Rozwijana lista przełącza mapy. Ołówek zmienia nazwę, a krzyżyk usuwa całą mapę po potwierdzeniu.
+Wybierz **Mapy** po zakładce Dzisiaj lub użyj Alt + 5. Kliknij **+ Mapa**, wpisz nazwę i zapisz. Rozwijana lista przełącza mapy. Ołówek zmienia nazwę, a krzyżyk usuwa całą mapę po potwierdzeniu.
 
-- Użyj **+ Kartka** lub kliknij dwukrotnie puste miejsce. Kliknięcie kartki otwiera tekst. Zakończ pisanie klawiszem Esc lub klikając poza kartką.
-- Przeciągnij kartkę, a podczas edycji chwyć ją za górny brzeg. Prawy dolny róg zmienia rozmiar. Paleta zmienia kolor zaznaczonej kartki.
-- Zaznacz kartkę początkową, wybierz **Połącz**, następnie wskaż cel. Możesz też zacząć od **Połącz** i wskazać kolejno dwie kartki. Zaznacz strzałkę lub kartkę i wybierz **Usuń**. Przycisk ↶ cofa ostatnią zmianę w bieżącej sesji.
-- Przeciągnij tło, aby przesunąć widok. Kółko myszy, dwa palce i przyciski − oraz + zmieniają skalę. Kliknij wartość procentową, aby wrócić do 100%, lub **Dopasuj**, aby zobaczyć wszystkie kartki.
+### Kartki, pomysły i procesy
+
+Dodaj kartkę przyciskiem + z paska lub kliknij dwukrotnie puste miejsce. T wstawia tekst, a romb otwiera menu kształtów. Wybierz kartkę i kliknij jeden z czterech plusów na jej brzegach. Nowa kartka przejmie rozmiar i kolor, a strzałka połączy ją z poprzednią. Możesz od razu pisać.
+
+Przeciągnij plus na istniejącą kartkę, by je połączyć. Możesz też wybrać strzałkę z paska i wskazać początek oraz koniec. Kliknij linię, aby przeciągnąć jej końce, wpisać etykietę lub zmienić przebieg, groty, kolor, grubość i kreskowanie.
+
+Kliknij kartkę, by pisać. Esc lub Ctrl + Enter kończy pisanie. Prawy dolny róg zmienia wymiary, a dłuższy tekst zwiększa wysokość. **Aa** ustawia format dla całej kartki lub grupy. W liście punktowanej każdy wiersz jest osobnym punktem. Kolorowe kółko otwiera paletę. Prawy przycisk myszy lub menu ⋯ nad kartką pozwala m.in. zablokować pozycję i zmienić kolejność warstw.
+
+### Przesuwanie i zaznaczanie
+
+Na komputerze przeciągnij kursor po pustym tle lub użyj Shift + kliknięcie. Przesuń grupę, chwytając jedną z wybranych kartek. Odblokuj pozycje przed przesuwaniem grupy. Linie pomocnicze wskazują środki, krawędzie i równe odstępy. Pod przyciskiem ••• na pasku bocznym znajdziesz siatkę, wyrównanie, układ poziomy i pionowy, powrót do środka i dopasowanie zaznaczenia.
+
+Spacja z przeciągnięciem, środkowy przycisk myszy lub narzędzie dłoni przesuwa widok. Kółko przybliża miejsce pod kursorem. Kliknij procent, by wrócić do 100%. Przycisk ⛶ rozszerza widok, a ◫ ukrywa narzędzia. Kłódka w nagłówku blokuje edycję na tym urządzeniu.
+
+| Skrót poza polem tekstowym | Działanie |
+| --- | --- |
+| Ctrl + C, Ctrl + V | Kopiuj i wklej, również na innej mapie w tej samej karcie przeglądarki |
+| Ctrl + D, Alt + przeciągnięcie | Duplikuj kartki z połączeniami wewnątrz grupy |
+| Ctrl + A | Zaznacz wszystkie kartki |
+| Ctrl + Z, Ctrl + Y | Cofnij, ponów |
+| Delete, Esc | Usuń zaznaczone elementy, anuluj zaznaczenie |
+| Ctrl + F, Enter, Shift + Enter | Znajdź kartkę, następny lub poprzedni wynik |
+
+### Na telefonie
+
+Przesuwaj widok jednym palcem i zmieniaj skalę dwoma. Stuknij kartkę, aby ją zaznaczyć. Dwa stuknięcia otwierają tekst. Przytrzymaj kartkę do pojawienia się menu, po czym puść palec, aby wybrać działanie, albo przeciągnij kartkę. Na dolnym pasku wybierz **••• → Zaznacz kilka**, żeby wspólnie edytować kartki.
+
+### Zapis
 
 Zalogowany użytkownik ma własne mapy w timefolio_maps. Położenie widoku i powiększenie przeglądarka pamięta dla każdej mapy lokalnie. Podczas pracy offline zmiany oczekują na wysłanie. Przed zamknięciem sprawdź komunikat „Zapisano”. Przy konflikcie edycji lokalna wersja dostaje nowy identyfikator. Dane map nie są częścią eksportu JSON ani historii projektów. Demo nie wysyła map na serwer.

@@ -1944,23 +1944,98 @@ main.mapMode {
     transparent 87%
   );
 }
-.mapTools,
-.mapZoom,
+
+#mapDesk [hidden] {
+  display: none !important;
+}
+#mapDesk {
+  --surface: white;
+  --shadow: 0 3px 14px #2b254614;
+}
+#mapDesk.expanded,
+#mapDesk:fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: var(--surface);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+}
+#mapDesk:is(.expanded, :fullscreen) .mapFrame {
+  flex: 1;
+}
+.mapHead {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mapHead #mapState {
+  margin: 0 6px;
+}
+.mapSearch {
+  margin-left: auto;
+  gap: 3px;
+}
+.mapSearch input {
+  width: 160px;
+}
+.mapSearch button {
+  padding: 0 9px;
+}
+.mapFrame {
+  background: var(--surface);
+}
+.dock,
 .mapHint {
   position: absolute;
-  z-index: 2;
-  border: 1px solid var(--line);
-  background: #fff;
-  box-shadow: 0 4px 16px #23264b0d;
-  border-radius: 13px;
-  padding: 5px;
+  z-index: 3;
+  display: flex;
   gap: 4px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  align-items: center;
+}
+.dock button,
+.dock select,
+.dock input {
+  min-height: 34px;
+  padding: 0 9px;
+  border: 0;
+}
+.dock input[type="color"] {
+  padding: 4px;
+  width: 34px;
+}
+.dock button {
+  min-width: 32px;
+}
+#mapDesk button[aria-pressed="true"]:not(.swatches button) {
+  background: #e7e3ff;
+  color: #4f37ba;
 }
 .mapTools {
-  top: 12px;
+  flex-direction: column;
   left: 12px;
-  max-width: calc(100% - 24px);
-  flex-wrap: wrap;
+  top: 15px;
+}
+.mapTools button,
+.mapHistory button,
+#mapMore,
+#mapLess,
+#mapFull {
+  font-size: 19px;
+  width: 38px;
+  touch-action: manipulation;
+}
+#cursorMap {
+  font-size: 16px;
+}
+.mapHistory {
+  bottom: 12px;
+  left: 12px;
 }
 .mapZoom {
   right: 12px;
@@ -1968,57 +2043,242 @@ main.mapMode {
 }
 .mapHint {
   bottom: 12px;
-  left: 12px;
-  font-size: 13px;
-  padding: 10px 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 12px;
+  padding: 9px;
+}
+.mapHint:empty {
+  display: none;
 }
 .mapHint:has(button) {
   top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
   bottom: auto;
-  padding: 6px;
+  transform: translate(-50%, -50%);
+  padding: 5px;
 }
-.mapTools button,
-.mapZoom button {
-  padding: 0 10px;
-  min-height: 34px;
+.mapActions,
+#shapeMenu,
+#mapMenu {
+  z-index: 6;
+  left: 70px;
+  top: 16px;
+  flex-wrap: wrap;
+  max-width: min(310px, calc(100% - 85px));
+  max-height: calc(100% - 34px);
+  overflow: auto;
+  padding: 8px;
 }
-.mapZoom button {
-  border: 0;
-  font-size: 15px;
+.mapActions small {
+  padding: 8px;
+  line-height: 1.55;
 }
-#mapUndo,
-#mapMore,
-#mapLess {
-  font-size: 20px;
-  min-width: 36px;
+#mapMenu {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  width: 204px;
 }
-#linkCard[aria-pressed="true"] {
-  color: white;
-  background: var(--accent);
+#mapMenu button {
+  justify-content: flex-start;
 }
+#noteTools {
+  z-index: 2;
+  flex-wrap: wrap;
+  max-width: min(365px, calc(100% - 15px));
+  justify-content: center;
+}
+#noteTools:has(#wireTools:not([hidden])) {
+  width: 350px;
+}
+#noteTools > div {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+#typeTools,
 .swatches {
-  gap: 7px;
-  padding: 0 6px;
-}
-.swatches[hidden] {
-  display: none;
+  flex-basis: 100%;
 }
 #mapDesk .swatches button {
   background: var(--note);
-  width: 24px;
-  height: 24px;
   min-height: 24px;
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
   border-radius: 50%;
   border: 1px solid #20203819;
+  margin: 4px;
 }
 .swatches button[aria-pressed="true"] {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
-.dark :is(.mapFrame, .mapTools, .mapZoom, .mapHint) {
-  background: #202437;
+#noteColors {
+  font-size: 22px;
+  text-shadow: 0 0 2px #302456;
+}
+#wireLabel {
+  width: 135px;
+}
+#wireTools input,
+#typeTools select,
+#wireTools select {
+  border: 1px solid var(--line);
+}
+#mapPaper {
+  cursor: crosshair;
+}
+#mapPaper.pan,
+#mapPaper.pan .mapCard,
+#mapPaper.locked .mapCard {
+  cursor: grab;
+}
+#mapPaper.snapGrid {
+  background-image:
+    linear-gradient(to right, #8982ab30 1px, transparent 1px),
+    linear-gradient(to bottom, #8982ab30 1px, transparent 1px);
+}
+#selectionBox {
+  position: absolute;
+  background: #6845ff18;
+  border: 1px solid var(--accent);
+  pointer-events: none;
+}
+.mapGuide {
+  position: absolute;
+  pointer-events: none;
+  background: #cb48aa;
+}
+.mapGuide.x {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+}
+.mapGuide.y {
+  left: 0;
+  right: 0;
+  height: 1px;
+}
+.wireGhost {
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-dasharray: 6 4;
+  pointer-events: none;
+}
+.wireHandle {
+  stroke: var(--accent);
+  stroke-width: 2;
+  fill: white;
+  cursor: crosshair;
+}
+.wireText {
+  font-size: 15px;
+  fill: currentColor;
+  stroke: var(--surface);
+  paint-order: stroke;
+  stroke-width: 6px;
+  cursor: pointer;
+}
+.mapCard.magnet {
+  outline: 4px solid #14ad81;
+}
+.mapCard.fixed:after {
+  content: "🔒";
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  font-size: 11px;
+}
+.mapCard.fixed i,
+.mapCard .port,
+.locked .mapCard i {
+  display: none;
+}
+#mapPaper:not(.multiple, .locked, .pan) .mapCard.picked .port {
+  display: flex;
+  color: #fff;
+  background: var(--accent);
+  position: absolute;
+  border: 2px solid white;
+  padding: 0;
+  min-height: 22px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 16px;
+  box-shadow: 0 1px 5px #3121572b;
+  cursor: crosshair;
+  touch-action: none;
+}
+.port.top {
+  top: -16px;
+  left: calc(50% - 11px);
+}
+.port.bottom {
+  bottom: -16px;
+  left: calc(50% - 11px);
+}
+.port.left {
+  left: -16px;
+  top: calc(50% - 11px);
+}
+.port.right {
+  right: -16px;
+  top: calc(50% - 11px);
+}
+.mapCard[data-kind="text"] {
+  box-shadow: none;
+}
+.mapCard[data-kind="rect"] {
+  border: 2px solid #443e735e;
+  border-radius: 14px;
+}
+.mapCard[data-kind="oval"] {
+  border-radius: 50%;
+  padding-inline: 11%;
+}
+.mapCard[data-kind="oval"] > span {
+  width: 78%;
+}
+.mapCard[data-kind="diamond"] {
+  box-shadow: none;
+  background: transparent !important;
+  isolation: isolate;
+}
+.mapCard[data-kind="diamond"]:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--diamond);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  z-index: -1;
+}
+.mapCard[data-kind="diamond"] > span {
+  width: 58%;
+}
+.mapCard:has(textarea) {
+  padding-top: 18px;
+}
+#mapDesk .mapCard textarea {
+  padding-top: 3px;
+  line-height: 1.32;
+}
+.noteMeasure {
+  position: absolute;
+  visibility: hidden;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.32;
+}
+.dark #mapDesk {
+  --surface: #202437;
 }
 .dark #mapPaper {
   background-image: radial-gradient(#3a4159 1.15px, transparent 1.15px);
@@ -2026,6 +2286,19 @@ main.mapMode {
 .dark #arcs,
 .dark #mapState {
   color: #d8dbed;
+}
+#mapDesk.quiet :is(.mapHead, .dock, .mapHint, .port, .mapCard i) {
+  display: none !important;
+}
+#mapDesk.quiet .mapFrame {
+  height: calc(100dvh - 105px);
+}
+#showTools {
+  position: fixed;
+  top: 12px;
+  right: 10px;
+  z-index: 15;
+  opacity: 0.8;
 }
 @media (min-width: 801px) and (max-width: 1230px) {
   header {
@@ -2043,6 +2316,12 @@ main.mapMode {
   nav button svg {
     display: none;
   }
+  .mapHead #mapList {
+    width: 175px;
+  }
+  .mapSearch input {
+    width: 120px;
+  }
 }
 @media (max-width: 800px) {
   nav {
@@ -2059,36 +2338,80 @@ main.mapMode {
     margin-bottom: 6px;
     flex-wrap: wrap;
   }
-  #mapList {
+  .mapHead #mapList {
     flex: 1;
+    min-width: 76px;
   }
   #mapState {
     font-size: 11px;
-    width: 100%;
-    text-align: right;
-    padding-right: 4px;
+    order: 5;
+  }
+  .mapSearch {
+    order: 6;
+    flex: 1;
+  }
+  .mapSearch input {
+    flex: 1;
+    width: 80px;
+  }
+  .mapHead button {
+    padding: 0 7px;
+    min-width: 28px;
   }
   .mapFrame {
-    height: calc(100dvh - 185px - env(safe-area-inset-bottom));
+    height: calc(100dvh - 205px - env(safe-area-inset-bottom));
+  }
+  #mapDesk.quiet .mapFrame {
+    height: calc(100dvh - 125px);
   }
   .mapTools {
-    left: 6px;
-    top: 6px;
-    max-width: calc(100% - 12px);
+    left: 50%;
+    transform: translateX(-50%);
+    top: auto;
+    bottom: 6px;
+    flex-direction: row;
+    gap: 2px;
   }
   .mapTools button {
-    padding: 0 7px;
-    font-size: 12px;
+    padding: 0 6px;
+    width: 36px;
   }
   .mapZoom {
-    bottom: 6px;
-    right: 6px;
+    bottom: 58px;
+    right: 5px;
+    gap: 0;
+  }
+  .mapHistory {
+    bottom: 58px;
+    left: 5px;
+    gap: 0;
+  }
+  .mapZoom button,
+  .mapHistory button {
+    min-width: 26px;
+    width: auto;
+    padding: 0 6px;
   }
   .mapHint:not(:has(button)) {
-    bottom: 59px;
+    bottom: 110px;
     font-size: 11px;
-    left: 6px;
     padding: 5px 7px;
+  }
+  .mapActions,
+  #shapeMenu {
+    left: 5px;
+    bottom: 56px;
+    top: auto;
+    max-width: calc(100% - 10px);
+  }
+  #noteTools {
+    top: 6px !important;
+    left: 50% !important;
+    transform: translateX(-50%);
+  }
+  #mapPaper:not(.multiple, .locked, .pan) .mapCard.picked .port {
+    height: 28px;
+    width: 28px;
   }
 }
 @media (max-width: 360px) {
@@ -2098,24 +2421,25 @@ main.mapMode {
   .mapTools button {
     padding: 0 5px;
   }
+  .mapHead button {
+    font-size: 11px;
+  }
 }
 
-.mapCard:has(textarea) {
-  padding-top: 18px;
+.port::after {
+  content: "+";
 }
-.mapCard:has(textarea)::before {
-  content: "";
-  position: absolute;
-  top: 7px;
-  left: calc(50% - 14px);
-  width: 28px;
-  height: 4px;
-  background: #28213d44;
-  border-radius: 4px;
+
+#noteTools {
+  width: max-content;
 }
-#mapDesk .mapCard textarea {
-  padding-top: 3px;
+#noteTools:has(#typeTools:not([hidden])),
+#noteTools:has(.swatches:not([hidden])) {
+  width: 315px;
 }
-.mapTools button {
-  touch-action: manipulation;
+#noteTools:has(#wireTools:not([hidden])) {
+  width: 350px;
+}
+.mapTools button:hover {
+  color: var(--accent);
 }

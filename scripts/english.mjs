@@ -55,6 +55,61 @@ Projekty|Projects
 Przegląd|Overview
 Dzisiaj|Today
 Mapy|Maps
+Szukaj kartek|Search notes
+Poprzedni wynik|Previous match
+Następny wynik|Next match
+Ukryj narzędzia|Hide tools
+Pokaż narzędzia|Show tools
+Przesuwaj planszę|Pan
+Kursor · zaznacz obszar|Select an area
+Zaznacz kilka|Select multiple
+Zaznacz wszystko|Select all
+Kopiuj|Copy
+Wklej|Paste
+Duplikuj|Duplicate
+Do lewej|Align left
+Do góry|Align top
+Siatka|Grid
+Ułóż pionowo|Stack vertically
+Ułóż poziomo|Arrange horizontally
+Dopasuj zaznaczenie|Fit selection
+Do środka|Recenter
+Prostokąt|Rectangle
+Elipsa|Ellipse
+Romb|Diamond
+Kolor kartki|Note colour
+Kolor tekstu|Text colour
+Formatowanie|Formatting
+Rozmiar tekstu|Text size
+Wyrównanie tekstu|Text alignment
+Pogrubienie|Bold
+Kursywa|Italic
+Podkreślenie|Underline
+Przekreślenie|Strikethrough
+Lista punktowana|Bulleted list
+Od lewej|Left
+Od prawej|Right
+Środek|Centre
+Łuk|Curve
+Prosta|Straight
+Łamana|Elbow
+Linia przerywana|Dashed line
+Kolor linii|Line colour
+Grubość|Width
+Etykieta|Label
+Zablokuj pozycję|Lock position
+Odblokuj pozycję|Unlock position
+Edycja zablokowana|Editing locked
+Blokada edycji|Lock editing
+Połącz z inną kartką|Connect to another note
+Przenieś na wierzch|Bring to front
+Przenieś pod spód|Send to back
+Zmień kolor|Change colour
+Ponów|Redo
+Więcej|More
+Kształty|Shapes
+Powiększ|Zoom in
+Pomniejsz|Zoom out
 Nowa mapa|New map
 Nazwa mapy|Map name
 Kliknij kartkę, aby pisać. Przeciągaj kartki lub tło.|Tap a note to type. Drag notes or the background.

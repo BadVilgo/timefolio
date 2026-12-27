@@ -885,3 +885,208 @@ test("Mapy – po powrocie online konflikt zachowuje obie wersje", async ({
   await page.selectOption("#mapList", row.id);
   await expect(page.locator(".mapCard")).toHaveCount(0);
 });
+
+async function newDesk(page) {
+  await page.click("#demoStart");
+  await page.locator("nav button").nth(4).click();
+  await page.click("#newMap");
+  await page.click("#mapForm button");
+  await page.click("#newCard");
+  await noteText(page, "Start");
+  return page.locator(".mapCard");
+}
+async function noteText(page, t) {
+  await page.fill(".mapCard textarea", t);
+  await page.keyboard.press("Escape");
+}
+async function mapDrag(page, el, dx, dy) {
+  const a = await el.boundingBox();
+  await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(a.x + a.width / 2 + dx, a.y + a.height / 2 + dy, {
+    steps: 6,
+  });
+  await page.mouse.up();
+}
+test("Mapy – cztery kierunki i kopie pomiędzy mapami", async ({ page }) => {
+  const cards = await newDesk(page);
+  await expect(page.locator(".port:visible")).toHaveCount(4);
+  await page.click(".picked .port.right");
+  await noteText(page, "Cel");
+  await expect(page.locator(".wire")).toHaveCount(1);
+  await page.keyboard.press("Control+a");
+  await expect(page.locator(".picked")).toHaveCount(2);
+  await page.keyboard.press("Control+c");
+  await page.click("#newMap");
+  await page.click("#mapForm button");
+  await page.keyboard.press("Control+v");
+  await expect(cards).toHaveCount(2);
+  await expect(page.locator(".wire")).toHaveCount(1);
+  await page.keyboard.press("Control+d");
+  await expect(cards).toHaveCount(4);
+  await page.keyboard.press("Control+z");
+  await expect(cards).toHaveCount(2);
+  await page.keyboard.press("Control+y");
+  await expect(cards).toHaveCount(4);
+  await page.keyboard.press("Control+a");
+  await page.keyboard.press("Delete");
+  await expect(cards).toHaveCount(0);
+});
+test("Mapy – przeciąganie i edycja strzałki", async ({ page }) => {
+  const cards = await newDesk(page);
+  await page.click("#newCard");
+  await noteText(page, "Cel");
+  await page.locator(".picked .port.left").dragTo(cards.first());
+  await expect(page.locator(".wire")).toHaveCount(1);
+  const wire = page.locator(".hitWire");
+  await wire
+    .evaluate((el) => {
+      const p = el
+        .getPointAtLength(el.getTotalLength() / 2)
+        .matrixTransform(el.getScreenCTM());
+      return { x: p.x, y: p.y };
+    })
+    .then((p) => page.mouse.click(p.x, p.y));
+  await page.selectOption("#wireType", "elbow");
+  await page.selectOption("#wireWidth", "5");
+  await page.selectOption("#wireEnds", "both");
+  await page.click("#wireDash");
+  await page.fill("#wireLabel", "TAK");
+  await expect(page.locator(".wireText")).toHaveText("TAK");
+  await expect(page.locator(".wire")).toHaveAttribute(
+    "marker-start",
+    /wireHead/,
+  );
+  await expect(page.locator(".wireHandle")).toHaveCount(2);
+  await page.click("#newCard");
+  await noteText(page, "Inny");
+  await page.click(".wireText");
+  await page.locator(".wireHandle").last().dragTo(cards.last());
+  await expect(page.locator(".wireText")).toHaveText("TAK");
+  await expect(page.locator(".wire")).toHaveAttribute("d", / L/);
+});
+test("Mapy – format, pozycja, szukanie i blokada", async ({ page }) => {
+  const cards = await newDesk(page);
+  await page.click("#noteFormat");
+  await page.click("#mapStrike");
+  await page.click("#mapBold");
+  await page.selectOption("#mapSize", "24");
+  await expect(cards).toHaveCSS("font-size", "24px");
+  await cards.click({ button: "right" });
+  await page.locator("#mapMenu").getByText("Zablokuj pozycję").click();
+  const before = await cards.boundingBox();
+  await mapDrag(page, cards, 100, 100);
+  expect(await cards.boundingBox()).toEqual(before);
+  await page.fill("#mapFind", "star");
+  await expect(page.locator("#mapMatches")).toHaveText("1 / 1");
+  await page.click("#lockMap");
+  await expect(page.locator("#newCard")).toBeDisabled();
+  await page.keyboard.press("Delete");
+  await expect(cards).toHaveCount(1);
+  await page.click("#hideTools");
+  await expect(page.locator("#newCard")).not.toBeVisible();
+  await page.click("#showTools");
+});
+test("Mapy – zaznaczanie obszaru, przesuwanie grupy, Alt i układ", async ({
+  page,
+}) => {
+  const cards = await newDesk(page);
+  await page.click(".picked .port.right");
+  await noteText(page, "Cel");
+  const a = await cards.first().boundingBox();
+  await page.mouse.move(a.x - 30, a.y - 25);
+  await page.mouse.down();
+  await page.mouse.move(a.x + 430, a.y + 141, { steps: 5 });
+  await page.mouse.up();
+  await expect(page.locator(".picked")).toHaveCount(2);
+  await mapDrag(page, cards.first(), 40, 70);
+  expect((await cards.last().boundingBox()).y).toBe(a.y + 70);
+  await page.keyboard.down("Alt");
+  await mapDrag(page, cards.first(), -90, -155);
+  await page.keyboard.up("Alt");
+  await expect(cards).toHaveCount(4);
+  await expect(page.locator(".wire")).toHaveCount(2);
+  await page.click("#mapExtras");
+  await page.click("#distributeY");
+  const picked = page.locator(".picked");
+  expect((await picked.first().boundingBox()).x).toBeCloseTo(
+    (await picked.last().boundingBox()).x,
+  );
+});
+
+test("Mapy – dotyk, przytrzymanie, dwuklik, menu i ochrona", async ({
+  browser,
+}) => {
+  const page = await browser.newPage({
+    hasTouch: true,
+    viewport: { width: 390, height: 810 },
+  });
+  await load(page);
+  const cards = await newDesk(page);
+  const client = await page.context().newCDPSession(page);
+  const touch = (type, points) =>
+    client.send("Input.dispatchTouchEvent", { type, touchPoints: points });
+  const position = () => cards.evaluate((el) => [el.style.left, el.style.top]);
+  async function slide(wait) {
+    const box = await cards.boundingBox(),
+      x = box.x + box.width / 2,
+      y = box.y + box.height / 2;
+    await touch("touchStart", [{ x, y }]);
+    if (wait) await page.waitForTimeout(500);
+    await touch("touchMove", [{ x: x + 23, y: y - 40 }]);
+    await touch("touchEnd", []);
+  }
+  const start = await position();
+  await slide(false);
+  expect(await position()).toEqual(start);
+  await slide(true);
+  expect(await position()).not.toEqual(start);
+  await cards.tap();
+  await cards.tap();
+  await expect(page.locator(".mapCard textarea")).toBeVisible();
+  await noteText(page, "Telefon");
+  const b = await cards.boundingBox();
+  await touch("touchStart", [{ x: b.x + 40, y: b.y + 40 }]);
+  await page.waitForTimeout(500);
+  await touch("touchEnd", []);
+  await expect(page.locator("#mapMenu")).toBeVisible();
+  await page.locator("#mapMenu").getByText("Zablokuj pozycję").tap();
+  await expect(cards).toHaveClass(/fixed/);
+  await touch("touchStart", [
+    { x: 100, y: 370 },
+    { x: 260, y: 370 },
+  ]);
+  await touch("touchMove", [
+    { x: 60, y: 370 },
+    { x: 300, y: 370 },
+  ]);
+  await touch("touchEnd", []);
+  await expect(page.locator("#mapScale")).toHaveText("150%");
+  await page.close();
+});
+test("Mapy – siatka, rozmiar, kształty i nawigacja", async ({ page }) => {
+  const cards = await newDesk(page);
+  await cards.first().click();
+  await noteText(page, "Długi tekst ".repeat(18));
+  expect((await cards.boundingBox()).height).toBeGreaterThan(124);
+  await page.click("#mapExtras");
+  await page.click("#mapGrid");
+  await page.click("#mapExtras");
+  await mapDrag(page, cards, 104, 10);
+  expect(await cards.evaluate((el) => parseFloat(el.style.left) % 24)).toBe(0);
+  await page.click("#newShape");
+  await page.click("[data-shape=diamond]");
+  await noteText(page, "Decyzja");
+  await page.click("#newText");
+  await noteText(page, "Opis");
+  await expect(cards).toHaveCount(3);
+  await page.keyboard.press("Control+a");
+  await page.click("#mapExtras");
+  await page.click("#fitSelection");
+  await page.keyboard.press("Escape");
+  const old = await page.locator("#world").getAttribute("style");
+  await page.keyboard.down("Space");
+  await mapDrag(page, cards.first(), 40, 35);
+  await page.keyboard.up("Space");
+  expect(await page.locator("#world").getAttribute("style")).not.toBe(old);
+});
