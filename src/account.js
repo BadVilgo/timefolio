@@ -128,7 +128,7 @@ async function start(a) {
   if (await save(a, false)) {
     historyStack = [];
     collapsed.clear();
-    query = filter = "";
+    clearFilters();
     tab = 0;
     focus = a[0]?.s || today;
     render();

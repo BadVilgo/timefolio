@@ -19,3 +19,13 @@ Profil przechowuje imię i wybrany awatar w metadanych. Funkcja Supabase delete-
 ## Kopie
 
 Pobierz JSON przed importem. Import zastępuje całą tablicę. Akceptowane są kopie Timefolio i LifeTrack v1. Nie dodawaj eksportów ani prywatnych danych do Git. Oryginał offline pozostaw bez zmian.
+
+## Organizowanie projektów w 1.2
+
+- W szczegółach wpisz nową kategorię lub wybierz istniejącą. Tagi oddziel przecinkami. Ustaw priorytet, procent realizacji, gwiazdkę i ikonę. Przy przyciskach kolorów widać podgląd ikony.
+- Na osi i w Projektach przeciągaj uchwyt ⠿ na inny projekt tego samego rodzica. Rodzica zmienisz w edytorze. Nie można wskazać własnego potomka. Przegląd zachowuje kolejność według statusu i aktywności.
+- Zakres z podprojektów wylicza daty od najwcześniejszego początku do końca ostatniego podprojektu w tej samej grupie. Otwarty projekt wydłuża się do dziś. Wyłączenie obliczeń przywraca ręczne daty. Zmieniaj paski dzieci, kiedy zakres rodzica jest obliczany.
+- Przyszły start oznacza plan. Koniec do dzisiaj włącznie oznacza zakończenie. Wybór zakończenia bez daty wpisuje dziś. Ręczne stany Oczekuje, Wstrzymany, Zablokowany i Anulowany mają pierwszeństwo do przełączenia na status z dat.
+- Duplikowanie kopiuje bieżącą gałąź z nowymi identyfikatorami. Archiwum i kosz zachowują dane. Wybierz odpowiednią listę, kliknij nazwę, a potem Przywróć. Operacja dotyczy również podprojektów i wymaganych przodków.
+- Filtry i widoki łączą zapytanie, status, listę, kategorię, tag, priorytet, rok zakończenia, sposób kolorowania, zakładkę i skalę. Nazwa zapisuje widok lub zastępuje widok o tej samej nazwie. Preferencje trafiają do metadanych profilu poza kopią projektów. Łączny rozmiar zapisanych widoków ograniczono do 3500 bajtów.
+- Przed importem na niepustą tablicę aplikacja dodatkowo inicjuje pobranie kopii. Sprawdź zapis pliku w przeglądarce. Stare kopie JSON v1 są obsługiwane. Starsze aplikacje mogą nie rozumieć nowych ikon i wielopoziomowych danych.

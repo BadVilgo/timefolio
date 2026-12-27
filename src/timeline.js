@@ -27,16 +27,33 @@ function timeline(a) {
   sheet.style.width = x(limit + 1) + "px";
   $(".now").style.left = x(today + 0.5) + "px";
   let rows = "",
-    matches = new Set(a.flatMap((p) => [p.id, p.parent]));
-  for (let p of data.filter((p) => !p.parent && matches.has(p.id))) {
-    let kids = data.filter((k) => k.parent === p.id && matches.has(k.id)),
-      show = !collapsed.has(p.id) || !!query || !!filter;
+    matches = new Set(a.map((p) => p.id)),
+    hidden = new Set();
+  for (const p of tree.ordered.slice().reverse())
+    if (matches.has(p.id) && tree.byId.get(p.parent)?.bin === p.bin)
+      matches.add(p.parent);
+  for (const p of tree.ordered) {
+    if (!matches.has(p.id)) continue;
+    if (hidden.has(p.parent)) {
+      hidden.add(p.id);
+      continue;
+    }
+    const kids = tree.kids(p.id).filter((k) => matches.has(k.id));
+    const show =
+      !collapsed.has(p.id) ||
+      !!query ||
+      !!filter ||
+      criteria.folder === 1 ||
+      !!criteria.category ||
+      !!criteria.tag ||
+      !!criteria.year ||
+      criteria.priority !== "";
     rows += row(p, kids.length, show);
-    if (show) for (let k of kids) rows += row(k, 0);
+    if (!show) hidden.add(p.id);
   }
   sheet.insertAdjacentHTML("beforeend", rows);
   for (let b of sheet.querySelectorAll(".bar")) {
-    let p = get(b.dataset.id);
+    let p = tree.byId.get(b.dataset.id);
     position(b, p);
     b.onpointerdown = (e) => begin(e, b, p);
     b.onclick = (e) => {
@@ -161,9 +178,12 @@ function row(p, count, show) {
   let id = p.id,
     action = "edit('" + id + "')";
   return (
-    '<div class="item" style="' +
-    color(p.c) +
+    '<div class="item" data-project="' +
+    p.id +
+    '" style="' +
+    projectColor(p) +
     '"><div class="name">' +
+    grip(p) +
     (count
       ? '<button class="arrow" title="Podprojekty" onclick="toggle(\'' +
         id +
@@ -174,14 +194,17 @@ function row(p, count, show) {
         ? ""
         : '<span class="arrow"></span>') +
     '<button class="open ' +
-    (p.parent ? "sub" : "") +
+    (p.parent
+      ? 'sub" style="padding-left:' + Math.min(32, p.depth * 9) + "px"
+      : "") +
     '" title="' +
     esc(p.name) +
     '" onclick="' +
     action +
     '"><i class="icon">' +
-    (p.parent ? "" : ic(p.icon)) +
+    ic(p.icon) +
     "</i><span>" +
+    (p.favorite ? "★ " : "") +
     esc(p.name) +
     '</span></button><button class="more" title="Szczegóły projektu" onclick="' +
     action +
@@ -199,14 +222,21 @@ function position(b, p) {
   b.style.visibility = "visible";
   b.children[1].style.visibility = w < 43 ? "hidden" : "visible";
   b.title = p.name + " • " + range(p);
-  b.className = "bar " + ["", "future", "done"][status(p)];
-  b.children[1].textContent = (status(p) === 2 ? "✓ " : "") + p.name;
+  b.className = "bar " + (["", "future", "done"][status(p)] || "");
+  b.children[1].textContent =
+    (status(p) === 2 ? "✓ " : "") +
+    p.name +
+    (p.progress != null ? " · " + p.progress + "%" : "");
   for (let i of b.querySelectorAll("i"))
     i.style.width = Math.min(w * 0.26, 11) + "px";
 }
 function begin(e, b, p) {
   if (e.button || drag) return;
   e.preventDefault();
+  if (p.derived || p.bin) {
+    edit(p.id);
+    return;
+  }
   b.setPointerCapture(e.pointerId);
   let side = e.target.dataset.side,
     copy = { ...p },
@@ -224,7 +254,9 @@ function begin(e, b, p) {
     if (cancel) return;
     if (!moved) edit(p.id);
     else if (copy.s !== p.s || copy.e !== p.e)
-      save(data.map((v) => (v === p ? copy : v)));
+      save(
+        data.map((v) => (v.id === p.id ? { ...v, s: copy.s, e: copy.e } : v)),
+      );
   }
   b.onpointermove = (v) => {
     let dx = v.clientX - e.clientX;

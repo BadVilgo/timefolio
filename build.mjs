@@ -36,6 +36,7 @@ for (const file of [
   "logo.svg",
   "app.css",
   "app.js",
+  "projects.js",
   "timeline.js",
   "editor.js",
   "account.js",

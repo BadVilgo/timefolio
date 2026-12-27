@@ -175,3 +175,163 @@ test("reset i potwierdzenie usuwania", async ({ page }) => {
   await page.click("#erase button");
   await expect.poll(() => calls).toContain("/functions/v1/delete-account");
 });
+
+test("ikony, eksport i import", async ({ page }) => {
+  await sign(page);
+  test.setTimeout(60000);
+  for (const icon of ["heart", "money", "palm", "run"]) {
+    await page.click(".open");
+    await page.selectOption("#icon", icon);
+    const d = await page.getAttribute("#sample path", "d");
+    await page.click("#save");
+    await expect(page.locator(".open path")).toHaveAttribute("d", d);
+    await page.click("#backup");
+    const event = page.waitForEvent("download");
+    await page.getByText("Pobierz JSON").click();
+    const dl = await event;
+    const file = await dl.path();
+    expect(dl.suggestedFilename()).toMatch(/^Timefolio-/);
+    expect(JSON.parse(require("fs").readFileSync(file)).projects[0].icon).toBe(
+      icon,
+    );
+    page.once("dialog", (d) => d.accept());
+    await page.setInputFiles("#file", file);
+    await expect(page.locator("dialog")).toBeHidden();
+  }
+});
+test("drzewo, zakres, cykle, duplikat, archiwum i kosz", async ({ page }) => {
+  await sign(page);
+  await page.click(".open");
+  await page.check("#autoDates");
+  for (const name of ["Dziecko", "Wnuk"]) {
+    await page.click("#child");
+    await page.fill("#name", name);
+    await page.fill("#s", "2025-03-01");
+    await page.click("#save");
+    await page.getByText(name, { exact: true }).first().click();
+  }
+  await page.click("[title=Zamknij]");
+  await expect(page.locator(".open")).toHaveCount(3);
+  expect(
+    await page.evaluate(() => tree.ordered[0].s === day("2025-03-01")),
+  ).toBe(true);
+  expect(
+    await page.evaluate(() => {
+      try {
+        validate({
+          version: 1,
+          projects: data.map((p, i) => (i ? p : { ...p, parent: data[2].id })),
+        });
+        return false;
+      } catch {
+        return true;
+      }
+    }),
+  ).toBe(true);
+  await page.locator(".open").first().click();
+  await expect(page.locator("#parent option")).toHaveCount(1);
+  await page.click("#duplicate");
+  await expect(page.locator(".open")).toHaveCount(6);
+  for (const [button, folder] of [
+    ["archive", "2"],
+    ["remove", "3"],
+  ]) {
+    await page.locator(".open").first().click();
+    if (button === "remove") page.once("dialog", (d) => d.accept());
+    await page.click("#" + button);
+    await expect(page.locator(".open")).toHaveCount(3);
+    await page.selectOption("[aria-label=Lista]", folder);
+    await expect(page.locator(".open")).toHaveCount(3);
+    await page.locator(".open").first().click();
+    await page.click("#restore");
+    await expect(page.locator(".open")).toHaveCount(0);
+    await page.selectOption("[aria-label=Lista]", "0");
+    await expect(page.locator(".open")).toHaveCount(6);
+  }
+});
+test("kolejność, ulubione, kolory i widoki", async ({ page }) => {
+  await sign(page);
+  await page.click("#add");
+  await page.fill("#name", "Pilny");
+  await page.fill("#category", "Biuro");
+  await page.fill("#tags", "pilne, dokumenty");
+  await page.fill("#progress", "42");
+  await page.check("#favorite");
+  await page.selectOption("#priority", "3");
+  await page.selectOption("#state", "5");
+  await page.click("#save");
+  await expect(page.locator(".grip")).toHaveCount(2);
+  await page.locator(".grip").last().dragTo(page.locator(".grip").first());
+  await expect(page.locator(".open").first()).toContainText("Pilny");
+  await page.reload();
+  await expect(page.locator(".open").first()).toContainText("Pilny");
+  await page.locator("nav button").nth(1).click();
+  await page.click("#filtersBtn");
+  await page.selectOption("#folder", "1");
+  await page.selectOption("#categoryFilter", "Biuro");
+  await page.selectOption("#tagFilter", "pilne");
+  await page.selectOption("#scheme", "1");
+  await page.fill("#viewName", "Praca");
+  await page.click("#filters .primary");
+  await expect(page.locator(".listrow")).toHaveCount(1);
+  await expect(page.locator(".listrow")).toContainText("42%");
+  await expect(page.locator(".status")).toHaveText("Zablokowany");
+  await page.click("#filtersBtn");
+  await page.getByText("Wyczyść", { exact: true }).click();
+  await expect(page.locator(".listrow")).toHaveCount(2);
+  await page.click("#filtersBtn");
+  await page.selectOption("#presets", "0");
+  await page.click("#useView");
+  await expect(page.locator(".listrow")).toHaveCount(1);
+});
+test("siedem statusów, kolory i daty", async ({ page }) => {
+  await sign(page);
+  expect(
+    await page.evaluate(() => {
+      const p = data[0];
+      scheme = 1;
+      return [
+        { ...p, s: today, e: null },
+        { ...p, s: today + 1 },
+        { ...p, e: today },
+        ...[3, 4, 5, 6].map((state) => ({ ...p, state })),
+      ].map((x) => [status(x), projectColor(x)]);
+    }),
+  ).toEqual(
+    ["ccf3e8", "dceaff", "e5dfff", "fff3bf", "ffead0", "ffe0df", "eceef3"].map(
+      (c, i) => [i, expect.stringContaining("--bg:#" + c)],
+    ),
+  );
+  await page.click(".open");
+  await page.selectOption("#state", "2");
+  await page.click("#save");
+  await expect(page.locator(".bar.done")).toHaveCount(1);
+});
+
+test("edycja na telefonie i tablecie, przesuwanie paska", async ({ page }) => {
+  await sign(page);
+  for (const width of [390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 820 });
+    for (const selector of [".open", "#filtersBtn", "#profile"]) {
+      await page.click(selector);
+      expect(
+        await page
+          .locator("dialog")
+          .evaluate((d) => d.scrollWidth <= d.clientWidth + 1),
+      ).toBe(true);
+      await page.click("[title=Zamknij]");
+    }
+  }
+  await page.click(".open");
+  await page.fill("#s", await page.evaluate(() => iso(today - 25)));
+  await page.click("#save");
+  await expect(page.locator("dialog")).toBeHidden();
+  const box = await page.locator(".bar").boundingBox(),
+    start = board.projects[0].s;
+  await page.mouse.move(box.x + 40, box.y + 14);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 80, box.y + 14, { steps: 5 });
+  await page.mouse.up();
+  await expect.poll(() => board.projects[0].s).toBeGreaterThan(start);
+  expect(board.projects[0].e).toBeNull();
+});

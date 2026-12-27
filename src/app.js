@@ -15,6 +15,11 @@ const paths = {
   right: "M9 6l6 6-6 6",
   down: "M6 9l6 6 6-6",
   more: "M5 12h.2M12 12h.2M19 12h.2",
+  heart:
+    "M12 21 3.8 12.8C-1 7.7 5.6 1 10.5 5.5L12 7l1.5-1.5C18.4 1 25 7.7 20.2 12.8Z",
+  money: "M12 2v20M17 7c-1-3-10-3-10 1 0 5 10 2 10 8 0 4-9 4-11 0",
+  palm: "M10 21Q15 16 13 8M4 21h15M13 8Q9 0 3 6q6-1 10 2Q5 6 3 14q4-5 10-6Q14 1 21 4q-5 1-8 4 8-2 9 6-4-5-9-6Z",
+  run: "M17 4a1.8 1.8 0 1 1-3.6 0A1.8 1.8 0 1 1 17 4ZM5 11l3-4 5 1 3 4h5M13 8l-3 6 5 2 1 6M10 14l-3 5H2",
   home: "M3 10l9-7 9 7v11h-7v-7h-4v7H3z",
   folder: "M3 5h7l3 3h8v12H3z",
   work: "M3 7h18v13H3z M8 7V4h8v3 M3 12q9 4 18 0 M12 12v3",
@@ -23,6 +28,17 @@ const paths = {
   close: "M6 6l12 12M6 18 18 6",
   undo: "M9 5l-6 6 6 6M3 11h12q6 0 6 7",
   cal: "M3 5h18v16H3z M7 3v4M17 3v4M3 10h18",
+};
+const projectIcons = {
+  folder: "Folder",
+  home: "Dom",
+  tree: "Drzewo",
+  work: "Praca",
+  book: "Książka",
+  heart: "Serce",
+  money: "Dolar",
+  palm: "Palma",
+  run: "Biegacz",
 };
 const ic = (k) =>
   '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' +
@@ -44,6 +60,11 @@ const palette = [
   "ffdfeb f284ae a33766",
   "d7f2fc 55bddc 1a6a87",
 ];
+palette.push(
+  "fff3bf e6ba32 846111",
+  "ffe0df ed716c a03234",
+  "eceef3 a7adba 4e5565",
+);
 function color(n) {
   let [b, e, f] = palette[n].split(" ");
   return "--bg:#" + b + ";--edge:#" + e + ";--fg:#" + f;
@@ -72,7 +93,15 @@ const fmt = (d, y = false) =>
   year = (d) => date(d).getUTCFullYear(),
   uid = () => crypto.randomUUID();
 const titles = ["Oś czasu", "Projekty", "Przegląd"],
-  states = ["W trakcie", "Planowany", "Zakończony"],
+  states = [
+    "W trakcie",
+    "Planowany",
+    "Zakończony",
+    "Oczekuje",
+    "Wstrzymany",
+    "Zablokowany",
+    "Anulowany",
+  ],
   scales = ["Dni", "Tygodnie", "Miesiące", "Lata"];
 let tab = 0,
   scale = 2,
@@ -93,12 +122,19 @@ const labels = [
 ];
 let data = [];
 const get = (id) => data.find((p) => p.id === id),
-  end = (p) => p.e ?? Math.max(today, p.s),
-  status = (p) => (p.s > today ? 1 : end(p) > today || p.e === null ? 0 : 2),
+  end = (p) => (p.derived ? p.until : null) ?? p.e ?? Math.max(today, p.s),
+  status = (p) =>
+    p.state ?? (p.s > today ? 1 : end(p) > today || p.e === null ? 0 : 2),
   range = (p) =>
     fmt(p.s, true) +
     " – " +
-    (p.e !== null ? fmt(p.e, true) : p.s > today ? "bez terminu" : "dziś"),
+    (p.derived && p.until > today
+      ? fmt(p.until, true)
+      : p.e !== null
+        ? fmt(p.e, true)
+        : p.s > today
+          ? "bez terminu"
+          : "dziś"),
   activity = (p) => Math.max(p.s, ...p.log.map((l) => l.d));
 function options(arr, val) {
   return arr
@@ -119,6 +155,7 @@ $("#help").innerHTML = ic("help");
 $("#add").innerHTML = ic("plus") + "Nowy projekt";
 $("#add").onclick = () => edit();
 function render() {
+  tree = buildTree(data);
   $("nav").innerHTML = titles
     .map(
       (t, i) =>
@@ -132,11 +169,15 @@ function render() {
         "</button>",
     )
     .join("");
-  $("main h1").textContent = ["Moje projekty", "Lista projektów", "Przegląd"][tab];
+  $("main h1").textContent = ["Moje projekty", "Lista projektów", "Przegląd"][
+    tab
+  ];
   $(".tag").textContent =
-    data.filter((p) => !p.parent).length +
+    tree.ordered.filter((p) => !p.parent && !p.bin).length +
     " " +
-    (data.filter((p) => !p.parent).length === 1 ? "główny" : "głównych");
+    (tree.ordered.filter((p) => !p.parent && !p.bin).length === 1
+      ? "główny"
+      : "głównych");
   $(".tools").innerHTML =
     (!tab
       ? '<button onclick="go(today)">' +
@@ -159,6 +200,10 @@ function render() {
         options(scales, scale) +
         "</select>"
       : "");
+  $(".tools").insertAdjacentHTML(
+    "beforeend",
+    `<select aria-label="Lista" onchange="criteria.folder=+this.value;draw()">${options(folders, criteria.folder)}</select><button id="filtersBtn" onclick="filterPanel()">Filtry i widoki${criteria.category || criteria.tag || criteria.year || criteria.priority !== "" ? " •" : ""}</button>`,
+  );
   $(".foot").innerHTML =
     '<button id="undo" title="Cofnij (Ctrl+Z)" class="plain" onclick="undo()" ' +
     (!historyStack.length ? "disabled" : "") +
@@ -173,11 +218,8 @@ function render() {
   draw();
 }
 function draw() {
-  let a = data.filter(
-    (p) =>
-      (filter === "" || status(p) == filter) &&
-      p.name.toLowerCase().includes(query.trim().toLowerCase()),
-  );
+  tree = buildTree(data);
+  let a = tree.ordered.filter(matchesProject);
   $("#cards").innerHTML =
     tab === 2
       ? '<div class="cards">' +
@@ -202,7 +244,7 @@ function draw() {
       '<div class="empty"><h3>' +
       (data.length ? "Brak wyników" : "Dodaj swój pierwszy projekt") +
       '</h3><button onclick="' +
-      (data.length ? "query=filter='';render()" : "edit()") +
+      (data.length ? "clearFilters();render()" : "edit()") +
       '">' +
       (data.length ? "Wyczyść filtry" : "+ Nowy projekt") +
       "</button></div>";
@@ -215,17 +257,34 @@ function draw() {
     view.innerHTML = a
       .map(
         (p) =>
-          '<button class="listrow" style="' +
-          color(p.c) +
+          '<button data-project="' +
+          p.id +
+          '" class="listrow" style="' +
+          projectColor(p) +
           '" onclick="edit(\'' +
           p.id +
-          '\')"><div class="flex"><i class="icon">' +
+          '\')"><div class="flex">' +
+          grip(p) +
+          '<i class="icon">' +
           ic(p.icon) +
           "</i><div>" +
           (p.parent
-            ? "<small>" + esc(get(p.parent).name) + "</small><br>"
+            ? "<small>" + esc(tree.byId.get(p.parent).name) + "</small><br>"
             : "") +
+          (p.favorite ? "★ " : "") +
           esc(p.name) +
+          "<br><small>" +
+          esc(
+            [
+              p.category,
+              ...(p.tags || []).map((t) => "#" + t),
+              p.priority ? priorities[p.priority] : "",
+              p.progress != null ? p.progress + "%" : "",
+            ]
+              .filter(Boolean)
+              .join(" · "),
+          ) +
+          "</small>" +
           '</div></div><span class="status">' +
           states[status(p)] +
           "</span><small>" +

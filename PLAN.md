@@ -10,3 +10,15 @@
 - [ ] Sprawdzenie Site URL, dostarczalności wiadomości i pełnych przejść na rzeczywistych kontach i dwóch urządzeniach. Usunięcia realnego konta nie wykonywano.
 
 Google odłożone decyzją Adama. 1.3 i późniejsze etapy wstrzymane.
+
+Wersja 1.1 • 6c02130 na main. Osiem zasobów pod domeną produkcyjną zgodnych z kompilacją po normalizacji końców linii.
+
+## 1.2 • Organizacja projektów
+
+- [x] Kategorie, tagi, priorytety i ręczna kolejność rodzeństwa.
+- [x] Hierarchia wielopoziomowa, walidacja cykli, niezależne daty lub zakres z dzieci.
+- [x] Postęp, duplikowanie, ulubione, archiwizacja, kosz i przywracanie gałęzi.
+- [x] Zapisane filtry i widoki, siedem statusów z regułami dat oraz kolory własne, kategorii i statusu.
+- [x] Serce, dolar, palma i biegacz z podglądem w edytorze i obsługą JSON.
+- [x] Kompilacja i 11/11 testów Chrome na symulowanym API. Zweryfikowano też kolejność po przeładowaniu, trzy poziomy, odrzucanie cykli, archiwum, kosz, daty, kolory, zapis widoku, cztery ikony w eksporcie i imporcie oraz przeciąganie paska.
+- [ ] Pozostaje test poczty i synchronizacji na fizycznych urządzeniach jak w 1.1. Bez zmian schematu i bez migracji zawartości tablic.
