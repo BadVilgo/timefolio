@@ -28,3 +28,11 @@ Wersja 1.1 • 6c02130 na main. Osiem zasobów pod domeną produkcyjną zgodnych
 - [x] Data nowej aktywności, zmiana daty zapisanych wpisów, historia od najnowszych, klikalne znaczniki z grupowaniem według skali. Bez zmiany formatu JSON.
 - [x] Build i 13/13 testów Chrome z symulowanym API, w tym odświeżenie, wcześniejsze wpisy, zmiana daty oraz cofanie na ekranie 390 px.
 - [ ] Pozostałe prace 1.3 i 1.4 nadal wstrzymane.
+
+Wdrożenie 6ec07f4 zweryfikowane pod domeną produkcyjną. Wszystkie 9 plików zgodne z kompilacją po normalizacji końców linii.
+
+## 1.2.2 • SEO i udostępnianie
+
+- [x] Tytuł, opis, adres kanoniczny, WebSite JSON-LD, robots.txt i mapa publicznej strony.
+- [x] Open Graph i karta z obrazem PNG 1200 × 630 bez danych użytkowników.
+- [x] Kompilacja i 14/14 testów Chrome, w tym odczyt metadanych bez JavaScriptu. Test nie potwierdza włączenia strony do indeksu Google.

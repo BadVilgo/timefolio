@@ -34,6 +34,9 @@ await build({
 for (const file of [
   "index.html",
   "logo.svg",
+  "robots.txt",
+  "sitemap.xml",
+  "timefolio-share.png",
   "app.css",
   "app.js",
   "projects.js",

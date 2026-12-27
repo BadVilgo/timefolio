@@ -33,3 +33,7 @@ Pobierz JSON przed importem. Import zastępuje całą tablicę. Akceptowane są 
 ## Aktywności na osi
 
 Data nowej aktywności jest domyślnie ustawiona na dziś. Możesz wybrać wcześniejszą datę od 1 stycznia 2025 r. lub rozwinąć historię i zmienić datę istniejącego wpisu. Zatwierdź przyciskiem Zapisz. Zmiana daty nie przesuwa projektu. Znacznik nad paskiem otwiera historię i wyróżnia wpisy. Licznik grupuje wpisy z jednego dnia i sąsiednich dat przy małym powiększeniu. W skali Dni różne daty są zawsze oddzielne.
+
+## SEO i udostępnianie
+
+Publiczna strona główna zawiera opis aplikacji, adres kanoniczny, WebSite JSON-LD, Open Graph i kartę dużego obrazu. Mapa strony obejmuje wyłącznie publiczny adres główny. Po zmianie domeny zaktualizuj src/index.html, src/robots.txt, src/sitemap.xml, testy i adresy powrotu w Supabase. Grafika timefolio-share.png ma 1200 × 630 px i zawiera wyłącznie przykładowe dane. Odtworzysz ją lokalnie poleceniem `node scripts/share.mjs`, a następnie `npm run build`.

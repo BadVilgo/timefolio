@@ -406,3 +406,48 @@ test("stara historia, grupowanie na osi i cofanie na telefonie", async ({
   await expect(page.locator(".activityMarker")).toHaveCount(2);
   expect(board.projects[0].log).toHaveLength(2);
 });
+
+test("publiczne SEO i podgląd linku bez JavaScript", async ({ browser }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false });
+  await load(page);
+  const root = "https://timefolio-delta.vercel.app/";
+  await expect(page).toHaveTitle(/Timefolio.*projektów/);
+  await expect(page.locator("#login h1")).toHaveText("Projekty na osi czasu");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    root,
+  );
+  for (const key of [
+    "og:title",
+    "og:description",
+    "og:image:alt",
+    "twitter:title",
+    "twitter:description",
+    "description",
+  ]) {
+    await expect(
+      page.locator('meta[property="' + key + '"],meta[name="' + key + '"]'),
+    ).toHaveAttribute("content", /.+/);
+  }
+  const file = "timefolio-share.png";
+  for (const meta of ['[property="og:image"]', '[name="twitter:image"]'])
+    await expect(page.locator("meta" + meta)).toHaveAttribute(
+      "content",
+      root + file,
+    );
+  const fs = require("node:fs");
+  const image = fs.readFileSync("dist/" + file);
+  expect([image.readUInt32BE(16), image.readUInt32BE(20)]).toEqual([1200, 630]);
+  expect(fs.readFileSync("dist/robots.txt", "utf8")).toContain(
+    "Sitemap: " + root + "sitemap.xml",
+  );
+  expect(fs.readFileSync("dist/sitemap.xml", "utf8")).toContain(
+    "<loc>" + root + "</loc>",
+  );
+  expect(
+    JSON.parse(
+      await page.locator('script[type="application/ld+json"]').textContent(),
+    ).url,
+  ).toBe(root);
+  await page.close();
+});

@@ -140,8 +140,8 @@ let mode = "signin",
   user;
 const modes = {
   signin: [
-    "Twoje projekty",
-    "Zaloguj się, aby otworzyć oś czasu.",
+    $("#login h1").textContent,
+    $("#login .muted").textContent.trim(),
     "Zaloguj się",
   ],
   signup: [
