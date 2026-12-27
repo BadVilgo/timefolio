@@ -46,6 +46,8 @@ function timeline(a) {
   g.scrollLeft = (focus - first + 0.5) * px - width * offset;
   g.scrollTop = top;
   function paint() {
+    // Scroll events can arrive after switching tabs or rebuilding the grid.
+    if (!g.isConnected || !$(".range")) return;
     let start = first + g.scrollLeft / px,
       stop = start + (g.clientWidth - leftW) / px;
     focus = Math.round(start + (width * offset) / px - 0.5);

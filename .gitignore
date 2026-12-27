@@ -3,3 +3,7 @@ dist/
 .vercel/
 .env*
 LifeTrack-*.json
+/dane priv/
+Timefolio-*.json
+test-results/
+playwright-report/

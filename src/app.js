@@ -132,7 +132,7 @@ function render() {
         "</button>",
     )
     .join("");
-  $("h1").textContent = ["Moje projekty", "Lista projektów", "Przegląd"][tab];
+  $("main h1").textContent = ["Moje projekty", "Lista projektów", "Przegląd"][tab];
   $(".tag").textContent =
     data.filter((p) => !p.parent).length +
     " " +

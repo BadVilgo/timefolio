@@ -3,12 +3,17 @@
     "@supabase/supabase-js": "2.121.0",
     "esbuild": "0.28.2"
   },
-  "name": "lifetrack-online",
+  "name": "timefolio",
   "private": true,
   "scripts": {
-    "build": "node build.mjs"
+    "build": "node build.mjs",
+    "test": "playwright test"
   },
   "engines": {
     "node": "24.x"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "prettier": "3.10.3"
   }
 }

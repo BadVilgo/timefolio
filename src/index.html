@@ -3,13 +3,13 @@
   <meta charset="utf-8" /><meta
     name="viewport"
     content="width=device-width, initial-scale=1"
-  /><title>LifeTrack • Projekty</title>
-  <link rel="stylesheet" href="app.css" />
+  /><title>Timefolio • Projekty</title>
+  <link rel="icon" href="logo.svg" /><link rel="stylesheet" href="app.css" />
   <body>
     <section id="gate">
       <form class="panel" id="login">
         <div class="logo flex">
-          <i><b></b><b></b><b></b></i>LifeTrack
+          <img width="34" height="34" alt="" src="logo.svg" />Timefolio
         </div>
         <h1>Twoje projekty</h1>
         <p class="muted">Zaloguj się, aby otworzyć oś czasu.</p>
@@ -28,6 +28,17 @@
             autocomplete="current-password"
         /></label>
         <button disabled class="primary" id="enter">Zaloguj się</button>
+        <div class="authLinks">
+          <button type="button" class="plain" data-mode="signup">
+            Załóż konto</button
+          ><button type="button" class="plain" data-mode="forgot">
+            Nie pamiętam hasła</button
+          ><button type="button" class="plain" data-mode="resend">
+            Wyślij potwierdzenie ponownie</button
+          ><button type="button" class="plain" data-mode="signin" hidden>
+            Wróć do logowania
+          </button>
+        </div>
         <p id="message" role="status"></p>
         <button hidden id="retry" type="button">Wyloguj się</button>
       </form>
@@ -35,11 +46,13 @@
     <div id="sync" role="status"></div>
     <header>
       <div class="logo flex">
-        <i><b></b><b></b><b></b></i>LifeTrack
+        <img width="34" height="34" alt="" src="logo.svg" />Timefolio
       </div>
       <nav></nav>
       <button class="push plain" id="backup" title="Kopie zapasowe"></button
       ><button class="plain" id="help" title="Pomoc"></button
+      ><button id="profile" class="plain" title="Profil" aria-label="Profil">
+        Profil</button
       ><button class="plain" id="logout">Wyloguj</button>
     </header>
     <main>

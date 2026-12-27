@@ -7,7 +7,8 @@ const configuredKey = process.env.SUPABASE_PUBLISHABLE_KEY?.trim();
 const defaultUrl = "https://yjwsoxmmdkbpxopjmcod.supabase.co";
 const defaultKey = "sb_publishable__Be3LBoaKGwdTdemNVmbrg_7Dlx8p9l";
 const url = configuredUrl || (production ? defaultUrl : "");
-const key = configuredKey || (production && url === defaultUrl ? defaultKey : "");
+const key =
+  configuredKey || (production && url === defaultUrl ? defaultKey : "");
 if (
   !/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(url || "") ||
   !/^sb_publishable_[a-zA-Z0-9_-]+$/.test(key || "")
@@ -19,11 +20,11 @@ await mkdir("dist", { recursive: true });
 await build({
   stdin: {
     contents:
-      "import {createClient} from '@supabase/supabase-js'; window.cloud=createClient(" +
+      "import {createClient} from '@supabase/supabase-js'; window.returnType=new URLSearchParams(location.hash.slice(1)).get('type');window.cloud=createClient(" +
       JSON.stringify(url) +
       "," +
       JSON.stringify(key) +
-      ",{auth:{detectSessionInUrl:false}});",
+      ",{auth:{detectSessionInUrl:true}});",
     resolveDir: process.cwd(),
   },
   bundle: true,
@@ -32,6 +33,7 @@ await build({
 });
 for (const file of [
   "index.html",
+  "logo.svg",
   "app.css",
   "app.js",
   "timeline.js",

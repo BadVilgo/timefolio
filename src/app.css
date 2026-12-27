@@ -86,29 +86,6 @@ header {
   font-weight: 750;
   letter-spacing: -0.8px;
 }
-.logo i {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  background: var(--accent);
-  border-radius: 10px;
-  width: 34px;
-  height: 34px;
-}
-.logo b {
-  width: 4px;
-  height: 13px;
-  transform: skew(-14deg);
-  background: white;
-  border-radius: 3px;
-}
-.logo b:nth-child(2) {
-  height: 21px;
-}
-.logo b:last-child {
-  height: 9px;
-}
 nav {
   height: 100%;
   gap: 24px;
@@ -763,5 +740,42 @@ body:not(.signed) main,
   }
   header .wide {
     display: none;
+  }
+}
+.authLinks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 12px;
+}
+.authLinks button {
+  color: var(--accent);
+  min-height: 32px;
+}
+details {
+  margin-top: 16px;
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+#profile {
+  font-size: 18px;
+}
+dialog {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 420px) {
+  #login {
+    padding: 20px;
+  }
+  nav {
+    gap: 0;
+  }
+  nav button {
+    padding: 0 3px;
+  }
+  .palette {
+    flex-wrap: wrap;
   }
 }

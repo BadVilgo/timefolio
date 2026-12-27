@@ -199,13 +199,13 @@ function locate(id) {
 }
 $("#help").onclick = () =>
   modal(
-    "Jak korzystać z LifeTrack",
+    "Jak korzystać z Timefolio",
     "<p>Kliknij nazwę lub pasek, aby edytować projekt. W szczegółach możesz dodać podprojekt. Oba mają niezależne daty.</p><p>Przeciągnij środek paska, żeby go przesunąć. Krawędzie zmieniają daty. Przy bardzo krótkim pasku wybierz skalę Dni lub wpisz daty ręcznie.</p><p>Pusty koniec automatycznie podąża za dzisiejszą datą. Przyszły początek oznacza plan. Stały koniec do dziś włącznie oznacza zakończenie.</p><p>Przewijaj poziomo gestem lub Shift + kółko myszy. Dwuklik w pustym miejscu wiersza tworzy projekt. Ctrl+Z cofa ostatnią zmianę.</p><p>Przegląd liczy również podprojekty. Czas od ostatniego wpisu liczymy od startu, jeśli historia jest pusta.</p>",
   );
 $("#backup").onclick = () =>
   modal(
     "Kopia danych",
-    '<p>Pobierz kopię swoich projektów lub wczytaj plik JSON z lokalnej wersji LifeTrack. Import zastąpi całą listę na koncie.</p><div class="flex"><button class="primary" onclick="download()">Pobierz JSON</button><button onclick="document.getElementById(\'file\').click()">Wczytaj JSON</button></div>',
+    '<p>Pobierz kopię swoich projektów lub wczytaj plik JSON z Timefolio lub dawnego LifeTrack. Import zastąpi całą listę na koncie.</p><div class="flex"><button class="primary" onclick="download()">Pobierz JSON</button><button onclick="document.getElementById(\'file\').click()">Wczytaj JSON</button></div>',
   );
 function download() {
   let a = document.createElement("a");
@@ -214,7 +214,7 @@ function download() {
       type: "application/json",
     }),
   );
-  a.download = "LifeTrack-" + iso(today) + ".json";
+  a.download = "Timefolio-" + iso(today) + ".json";
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
@@ -261,7 +261,7 @@ $("#file").onchange = async function () {
     )
       start(a);
   } catch {
-    alert("Nieprawidłowa kopia LifeTrack.");
+    alert("Nieprawidłowa kopia Timefolio.");
   }
 };
 document.onkeydown = (e) => {
