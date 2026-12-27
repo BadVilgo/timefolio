@@ -41,3 +41,9 @@ Publiczna strona główna zawiera opis aplikacji, adres kanoniczny, WebSite JSON
 ## Oś czasu na telefonie
 
 Do 600 px szerokości ekranu nazwy zajmują około 29% szerokości. Dotknij nagłówka „Projekt ‹”, żeby zostawić tylko ikony i przenieść nazwy na paski. Strzałka „›” przywraca kolumnę z nazwami. W trybie ikon dotknięcie ikony otwiera szczegóły. Aby zmienić kolejność lub rozwinąć podprojekty, przywróć nazwy. Wybór listy i statusu znajdziesz w „Filtry i widoki”. Na najmniejszych ekranach przycisk ma etykietę „Filtry”.
+
+## Szerokość nazw i potwierdzanie terminów
+
+Na ekranach od 801 px przeciągnij pionową linię między nazwami projektów a kalendarzem. Szerokość może wynosić od 168 px do 65% widoku osi. Dwuklik przywraca ustawienie domyślne. Po przejściu do separatora klawiszem Tab użyj strzałek w lewo i prawo, Home, End lub Enter (reset). Esc anuluje przeciąganie. Preferencja jest lokalna dla konta i przeglądarki. Gdy przeglądarka blokuje pamięć lokalną, ustawienie działa do odświeżenia strony.
+
+Na telefonie i komputerze po przeciągnięciu paska lub jego krawędzi porównaj daty w sekcjach „Obecnie” i „Po zmianie”. Dopiero „Zapisz zmianę” wysyła nowy zakres. Anuluj, krzyżyk lub Esc odrzucają zmianę. Zatwierdzoną zmianę możesz cofnąć przyciskiem „Cofnij”. Ten mechanizm nie zmienia dat wpisów aktywności.

@@ -49,6 +49,103 @@ function activityMarkers(row, p) {
     row.append(marker);
   }
 }
+const desktopTimeline = matchMedia("(min-width: 801px)");
+const nameWidths = new Map();
+function nameColumn(grid) {
+  const key = "timefolio:name-width:" + owner;
+  const min = 168,
+    max = Math.max(min, Math.floor(grid.clientWidth * 0.65));
+  const clamp = (n) => Math.max(min, Math.min(max, Math.round(n)));
+  if (!nameWidths.has(key)) {
+    try {
+      const saved = Number(localStorage.getItem(key));
+      if (Number.isFinite(saved) && saved > 0) nameWidths.set(key, saved);
+    } catch {
+      /* Storage may be disabled. Keep in-memory preferences. */
+    }
+  }
+  const separator = document.createElement("div");
+  separator.className = "nameSeparator";
+  separator.tabIndex = 0;
+  separator.setAttribute("role", "separator");
+  separator.setAttribute("aria-label", "Szerokość kolumny nazw projektów");
+  separator.setAttribute("aria-orientation", "vertical");
+  separator.setAttribute("aria-valuemin", min);
+  separator.setAttribute("aria-valuemax", max);
+  separator.title =
+    "Przeciągnij, aby zmienić szerokość. Kliknij dwukrotnie, aby przywrócić domyślną.";
+  view.append(separator);
+  const start = clamp(
+    nameWidths.get(key) ?? grid.querySelector(".name").offsetWidth,
+  );
+  function preview(size) {
+    grid.style.setProperty("--left", size + "px");
+    grid.style.setProperty("--name-shift", size - start + "px");
+    separator.style.left = size + "px";
+    separator.setAttribute("aria-valuenow", size);
+    separator.setAttribute("aria-valuetext", size + " px");
+  }
+  preview(start);
+  function commit(size, keyboard = false) {
+    if (size === null) nameWidths.delete(key);
+    else nameWidths.set(key, size);
+    try {
+      if (size === null) localStorage.removeItem(key);
+      else localStorage.setItem(key, String(size));
+    } catch {
+      /* Preserve the setting for this session. */
+    }
+    draw();
+    if (keyboard) $(".nameSeparator")?.focus({ preventScroll: true });
+  }
+  separator.onpointerdown = (e) => {
+    if (e.button || drag || busy || !e.isPrimary) return;
+    e.preventDefault();
+    const pointer = e.pointerId;
+    let size = start;
+    separator.setPointerCapture(pointer);
+    separator.classList.add("resizing");
+    function finish(cancel) {
+      separator.onpointermove =
+        separator.onpointerup =
+        separator.onlostpointercapture =
+        separator.onpointercancel =
+          null;
+      separator.classList.remove("resizing");
+      if (separator.hasPointerCapture(pointer))
+        separator.releasePointerCapture(pointer);
+      drag = null;
+      if (!cancel && size !== start) commit(size);
+      else preview(start);
+    }
+    drag = () => finish(true);
+    separator.onpointermove = (ev) => {
+      if (ev.pointerId !== pointer) return;
+      size = clamp(start + ev.clientX - e.clientX);
+      preview(size);
+    };
+    separator.onpointerup = (ev) => {
+      if (ev.pointerId === pointer) finish(false);
+    };
+    separator.onlostpointercapture = separator.onpointercancel = drag;
+  };
+  separator.ondblclick = () => commit(null);
+  separator.onkeydown = (e) => {
+    if (drag || busy) return;
+    const step = e.shiftKey ? 40 : 10;
+    const sizes = {
+      ArrowLeft: clamp(start - step),
+      ArrowRight: clamp(start + step),
+      Home: min,
+      End: max,
+      Enter: null,
+    };
+    if (Object.hasOwn(sizes, e.key)) {
+      e.preventDefault();
+      commit(sizes[e.key], true);
+    }
+  };
+}
 function timeline(a) {
   let top = $(".grid")?.scrollTop || 0;
   view.innerHTML =
@@ -63,6 +160,7 @@ function timeline(a) {
     '</button></div><div id="ticks"></div></div><div id="lines"></div><div class="now"></div></div></div>';
   let g = $(".grid"),
     sheet = $(".sheet");
+  if (desktopTimeline.matches) nameColumn(g);
   leftW = $(".name").offsetWidth;
   width = g.clientWidth - leftW;
   const mobile = phone.matches;
@@ -316,6 +414,41 @@ function position(b, p) {
   for (let i of b.querySelectorAll("i"))
     i.style.width = Math.min(w * 0.26, 11) + "px";
 }
+function confirmTimelineChange(before, after) {
+  const startChanged = before.s !== after.s;
+  const endChanged = before.e !== after.e;
+  const title =
+    startChanged && endChanged
+      ? "Przesunąć projekt na osi czasu?"
+      : startChanged
+        ? "Zmienić datę rozpoczęcia?"
+        : "Zmienić datę zakończenia?";
+  const summary = (p, label) => `<section><strong>${label}</strong>
+ <dl><dt>Początek</dt><dd class="${startChanged ? "changed" : ""}">${fmt(p.s, true)}</dd>
+ <dt>Koniec</dt><dd class="${endChanged ? "changed" : ""}">${p.e === null ? "Bez daty końcowej" : fmt(p.e, true)}</dd></dl></section>`;
+  const note =
+    status(before) !== status(after)
+      ? `Status zmieni się z „${states[status(before)]}” na „${states[status(after)]}”.`
+      : before.e === null && endChanged
+        ? "Po zapisaniu pasek przestanie automatycznie wydłużać się do dziś."
+        : "Daty wpisów aktywności pozostaną bez zmian.";
+  modal(
+    title,
+    `<div class="dateChange">
+ <p>${esc(before.name)}</p>
+ ${summary(before, "Obecnie")}${summary(after, "Po zmianie")}
+ <p class="muted">${note}</p>
+ <div class="actions flex"><button id="cancelDates" autofocus>Anuluj</button>
+ <button id="confirmDates" class="primary">Zapisz zmianę</button></div></div>`,
+  );
+  $("#cancelDates").onclick = () => dialog.close();
+  $("#confirmDates").onclick = () =>
+    save(
+      data.map((v) =>
+        v.id === before.id ? { ...v, s: after.s, e: after.e } : v,
+      ),
+    );
+}
 function begin(e, b, p) {
   if (e.button || drag) return;
   e.preventDefault();
@@ -339,10 +472,7 @@ function begin(e, b, p) {
     position(b, p);
     if (cancel) return;
     if (!moved) edit(p.id);
-    else if (copy.s !== p.s || copy.e !== p.e)
-      save(
-        data.map((v) => (v.id === p.id ? { ...v, s: copy.s, e: copy.e } : v)),
-      );
+    else if (copy.s !== p.s || copy.e !== p.e) confirmTimelineChange(p, copy);
   }
   b.onpointermove = (v) => {
     let dx = v.clientX - e.clientX;

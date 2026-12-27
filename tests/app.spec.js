@@ -332,6 +332,9 @@ test("edycja na telefonie i tablecie, przesuwanie paska", async ({ page }) => {
   await page.mouse.down();
   await page.mouse.move(box.x + 80, box.y + 14, { steps: 5 });
   await page.mouse.up();
+  await expect(page.locator(".dateChange")).toContainText("Bez daty końcowej");
+  expect(board.projects[0].s).toBe(start);
+  await page.click("#confirmDates");
   await expect.poll(() => board.projects[0].s).toBeGreaterThan(start);
   expect(board.projects[0].e).toBeNull();
 });
@@ -498,5 +501,143 @@ test("dotykowa oś na telefonach, szerokość i tryb ikon", async ({
   await page.tap("#filtersBtn");
   await expect(page.locator("#folder")).toBeVisible();
   await expect(page.locator("#state")).toBeVisible();
+  await page.close();
+});
+
+test("szerokość kolumny na komputerze: przeciąganie, zapis, anulowanie, reset", async ({
+  page,
+}) => {
+  await sign(page);
+  const handle = page.getByRole("separator"),
+    name = page.locator(".head .name");
+  const move = async (distance, cancel = false) => {
+    const box = await handle.boundingBox();
+    const x = box.x + box.width / 2,
+      y = box.y + 30;
+    await page.mouse.move(x, y);
+    await expect(handle).toHaveCSS("cursor", "col-resize");
+    await page.mouse.down();
+    await page.mouse.move(x + distance, y + 14, { steps: 4 });
+    if (cancel) await page.keyboard.press("Escape");
+    await page.mouse.up();
+  };
+  const initial = await name.evaluate((n) => n.offsetWidth);
+  await move(120);
+  await expect(name).toHaveCSS("width", initial + 120 + "px");
+  await expect(page.locator(".item:not(.head) .name")).toHaveCSS(
+    "width",
+    initial + 120 + "px",
+  );
+  await page.reload();
+  await expect(name).toHaveCSS("width", initial + 120 + "px");
+  await move(-65, true);
+  await expect(name).toHaveCSS("width", initial + 120 + "px");
+  await move(-65);
+  await expect(name).toHaveCSS("width", initial + 55 + "px");
+  await handle.press("ArrowRight");
+  await expect(name).toHaveCSS("width", initial + 65 + "px");
+  await page.setViewportSize({ width: 390, height: 820 });
+  await expect(handle).toHaveCount(0);
+  expect(await name.evaluate((n) => n.offsetWidth)).toBe(113);
+  await page.setViewportSize({ width: 1280, height: 820 });
+  await expect(handle).toBeVisible();
+  await expect(name).toHaveCSS("width", initial + 65 + "px");
+  await handle.press("Home");
+  await expect(name).toHaveCSS("width", "168px");
+  await handle.press("End");
+  expect(await page.evaluate(() => leftW)).toBe(
+    await page.evaluate(() => Math.floor($(".grid").clientWidth * 0.65)),
+  );
+  await handle.dblclick();
+  await expect(name).toHaveCSS("width", initial + "px");
+  await page.reload();
+  await expect(name).toHaveCSS("width", initial + "px");
+});
+
+test("przesuwanie paska i obu krawędzi wymaga potwierdzenia", async ({
+  page,
+}) => {
+  const d = await page.evaluate(() => today);
+  const original = {
+    ...project,
+    s: d - 20,
+    e: d + 5,
+    name: "Projekt <test>",
+    log: [{ t: "Wpis", d }],
+  };
+  board.projects = [original];
+  await sign(page);
+  const oldRevision = board.revision;
+  async function move(target) {
+    const box = await page.locator(target).boundingBox();
+    const x = box.x + box.width / 2,
+      y = box.y + box.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 30, y, { steps: 5 });
+    await page.mouse.up();
+    await expect(page.locator(".dateChange")).toContainText("Projekt <test>");
+    await expect(page.locator("#cancelDates")).toBeFocused();
+    expect(board.revision).toBe(oldRevision);
+  }
+  await move(".bar");
+  await page.click("#cancelDates");
+  await move("[data-side=start]");
+  await page.keyboard.press("Escape");
+  await move("[data-side=end]");
+  await page.click("dialog [title=Zamknij]");
+  await expect(page.locator("#undo")).toBeDisabled();
+  await move(".bar");
+  await page.click("#confirmDates");
+  await expect(page.locator("dialog")).toBeHidden();
+  const after = board.projects[0];
+  expect(after.s).toBeGreaterThan(original.s);
+  expect(after.e - after.s).toBe(original.e - original.s);
+  expect(after.log).toEqual(original.log);
+  await page.click("#undo");
+  await expect.poll(() => board.projects[0]).toEqual(original);
+});
+test("przeciągnięcie palcem na telefonie nie zapisuje daty bez zgody", async ({
+  browser,
+}) => {
+  const page = await browser.newPage({
+    isMobile: true,
+    hasTouch: true,
+    viewport: { width: 360, height: 780 },
+  });
+  await load(page);
+  const d = await page.evaluate(() => today);
+  board.projects = [{ ...project, s: d - 32 }];
+  await sign(page);
+  const old = board.revision;
+  const session = await page.context().newCDPSession(page);
+  const swipe = async () => {
+    // Emit several frames so Chrome receives a drag rather than an instantaneous flick.
+    const b = await page.locator(".bar").boundingBox(),
+      x = b.x + 40,
+      y = b.y + b.height / 2;
+    for (const [type, dx] of [
+      ["touchStart", 0],
+      ["touchMove", -12],
+      ["touchMove", -24],
+      ["touchMove", -33],
+      ["touchEnd", 0],
+    ]) {
+      await page.waitForTimeout(70);
+      await session.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: type === "touchEnd" ? [] : [{ x: x + dx, y }],
+      });
+    }
+    await expect(page.locator("#confirmDates")).toBeVisible();
+
+    expect(board.revision).toBe(old);
+  };
+  await swipe();
+  await page.tap("#cancelDates");
+  await expect(page.locator("dialog")).toBeHidden();
+  await swipe();
+  await page.tap("#confirmDates");
+  await expect.poll(() => board.projects[0].s).toBeLessThan(d - 32);
   await page.close();
 });

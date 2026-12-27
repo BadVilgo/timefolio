@@ -43,3 +43,9 @@ Wdrożenie 22476f7 zweryfikowane pod domeną produkcyjną. Wszystkie 12 plików 
 
 - [x] Węższa kolumna z nazwami, opcjonalne zwinięcie do ikon, dwa rzędy narzędzi, mniejsze paski i mobilne skale. Zmiany dotyczą widoku osi do 600 px.
 - [x] Build i 15/15 testów Chrome z symulowanym API. Test dotyku w emulacji 320, 360, 390 i 430 px. Przy 390 px szerokość kalendarza wzrosła z 202 do 263 px lub 332 px po zwinięciu nazw.
+
+## 1.2.4 • Szerokość nazw i potwierdzanie zmiany dat
+
+- [x] Regulowany separator na komputerze, obsługa klawiatury, reset i zapamiętywanie lokalnie dla każdego konta.
+- [x] Porównanie dat przed zapisem po przeciągnięciu paska lub jego krawędzi. Anulowanie, zamknięcie i Esc bez zapisu. Zmiana szerokości nie wymaga potwierdzenia.
+- [x] Kompilacja i 18/18 testów Chrome z symulowanym API. Sprawdzono szerokość po odświeżeniu i przy zmianie rozmiaru okna, granice regulacji, potwierdzanie, anulowanie, cofanie i emulację dotyku. Przy sztucznym, natychmiastowym geście zdarzało się pominięcie kolejnego stuknięcia. Test ciągłego przeciągania przeszedł też w trzech osobnych powtórzeniach.

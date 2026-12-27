@@ -1118,3 +1118,100 @@ dialog {
     margin-left: auto;
   }
 }
+
+/* Desktop divider stays over the sticky column as the calendar scrolls. */
+#view:has(.nameSeparator) {
+  position: relative;
+}
+.nameSeparator {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  z-index: 7;
+  width: 11px;
+  transform: translateX(-50%);
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+}
+.nameSeparator::before,
+.nameSeparator::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 4px;
+}
+.nameSeparator::before {
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: #dde0ed;
+}
+.nameSeparator::after {
+  top: 21px;
+  height: 22px;
+  width: 4px;
+  background: #b9bed4;
+}
+.nameSeparator:is(:hover, :focus-visible, .resizing)::before {
+  background: var(--accent);
+  width: 2px;
+}
+.nameSeparator:is(:hover, :focus-visible, .resizing)::after {
+  background: var(--accent);
+  width: 5px;
+}
+.nameSeparator:focus-visible {
+  outline: 2px solid #6045dd55;
+  outline-offset: -1px;
+}
+.grid:has(+ .nameSeparator.resizing)
+  :is(.month, .tick, .line, .now, .bar, .activityMarker) {
+  translate: var(--name-shift) 0;
+}
+
+.dateChange > p:first-child {
+  margin: 8px 0 16px;
+  font-weight: 600;
+  white-space: pre-wrap;
+}
+.dateChange section {
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.dateChange section + section {
+  margin-top: 8px;
+  background: #f6f4ff;
+  border-color: #e3ddff;
+}
+.dateChange section + section :is(strong, .changed) {
+  color: #5336ae;
+}
+.dateChange dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 7px;
+  margin: 9px 0 0;
+}
+.dateChange dt,
+.dateChange .muted {
+  color: #60677d;
+  font-size: 13px;
+}
+.dateChange dd {
+  margin: 0;
+  text-align: right;
+}
+.dateChange .changed {
+  font-weight: 600;
+}
+.dateChange .actions {
+  justify-content: flex-end;
+  gap: 12px;
+}
+.dateChange button {
+  min-height: 44px;
+  padding: 0 15px;
+}
