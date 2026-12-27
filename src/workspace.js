@@ -18,7 +18,7 @@ function localWrite(k, v) {
 }
 function restoreView() {
   settings = localRead("view") || {};
-  tab = [0, 1, 2, 3].includes(settings.tab) ? settings.tab : 0;
+  tab = [0, 1, 2, 3, 4].includes(settings.tab) ? settings.tab : 0;
   scale = scales[settings.scale] ? settings.scale : 2;
   focus =
     Number.isInteger(settings.focus) &&

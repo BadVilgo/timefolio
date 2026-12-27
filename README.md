@@ -32,6 +32,10 @@ Sprawdź, co jest po terminie, na czyją odpowiedź czekasz i gdzie przyda się 
 
 Na telefonie przytrzymaj pasek, przesuń go i sprawdź daty przed zatwierdzeniem. [Zobacz widok mobilny](docs/mobile.png).
 
+### Od pomysłu do planu
+
+W zakładce **Mapy** rozłóż pomysły na kolorowych kartkach. Połącz je strzałkami, żeby rozpisać etapy pracy, warianty decyzji albo przebieg spotkania. Każda mapa ma własną przestrzeń. Możesz do niej wrócić nawet wtedy, gdy jeszcze nie masz projektu.
+
 ## Jak wykorzystać Timefolio?
 
 | Co planujesz? | Jak zacząć? |

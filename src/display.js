@@ -51,7 +51,7 @@ function displayOptions() {
    )
    .join("")}
  <div class="flex wrap"><button onclick="fullView()">Pełny ekran</button><button id="install">Instalacja</button><button class="primary" id="lookSave">Zastosuj</button></div>
- <p id="installHelp"></p><small>Alt + 1–4 · zakładki, Alt + N · projekt, Alt + A · wpis, Alt + F · wyszukiwanie, Alt + D · dziś, Ctrl + Z · cofnij. Przytrzymaj pasek przez chwilę, aby go przesunąć.</small>`,
+ <p id="installHelp"></p><small>Alt + 1–5 · zakładki, Alt + N · projekt, Alt + A · wpis, Alt + F · wyszukiwanie, Alt + D · dziś, Ctrl + Z · cofnij. Przytrzymaj pasek przez chwilę, aby go przesunąć.</small>`,
   );
   [...$("#theme").options].forEach(
     (o, i) => (o.text = ["Jasny", "Ciemny", "Systemowy"][i]),
@@ -89,10 +89,11 @@ document.addEventListener("keydown", (e) => {
         render();
       },
     };
-  if (/^[1-4]$/.test(key)) {
+  if (/^[1-5]$/.test(key)) {
     tab = Number(key) - 1;
     render();
-  } else if (Object.hasOwn(actions, key)) actions[key]();
+  } else if ((tab !== 4 || key === "d") && Object.hasOwn(actions, key))
+    actions[key]();
   else return;
   e.preventDefault();
 });

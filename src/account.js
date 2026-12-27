@@ -21,6 +21,7 @@ function resetSession() {
   document.body.classList.remove("signed");
   if (owner && !demo) {
     localWrite("board", null);
+    localWrite("maps", null);
     localWrite("draft", null);
   }
   owner = "";
@@ -215,6 +216,7 @@ async function openBoard(u) {
   if (!(await factorGate(u))) return;
   showProfile(u);
   owner = u.id;
+  mapDesk.resume();
   restoreView();
   message.textContent = "Pobieranie projektów…";
   pending = localRead("pending");
@@ -330,7 +332,7 @@ async function logout() {
     location.reload();
     return;
   }
-  if (pending) {
+  if (pending || mapDesk.pending()) {
     alert("Najpierw zsynchronizuj oczekujące zmiany.");
     return;
   }
@@ -366,7 +368,7 @@ async function boot() {
   }
 }
 window.addEventListener("beforeunload", (event) => {
-  if (!demo && (busy || dirty() || pending)) {
+  if (!demo && (busy || dirty() || pending || mapDesk.pending())) {
     event.preventDefault();
     event.returnValue = true;
   }

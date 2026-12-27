@@ -10,7 +10,7 @@ Po kompilacji uruchom npm test (Chrome, opcjonalnie CHROME_CHANNEL). Playwright 
 
 ## Supabase
 
-Dla nowej bazy wykonaj kolejno pliki z katalogu supabase — setup.sql, history.sql, factors.sql i feedback.sql. Wdróż też funkcję delete-account. Produkcja ma już tabelę lifetrack_boards z RLS. Jeden wiersz JSON na konto, zapis warunkowy po revision, odczyt co 15 sekund i po powrocie do karty. Przy konflikcie pobierz lokalny JSON i zdecyduj, czy wczytać stan serwera, czy dodać lokalne wersje zmienionych projektów.
+Dla nowej bazy wykonaj kolejno pliki z katalogu supabase — setup.sql, history.sql, factors.sql, feedback.sql i maps.sql. Wdróż też funkcję delete-account. Produkcja ma już tabelę lifetrack_boards z RLS. Jeden wiersz JSON na konto, zapis warunkowy po revision, odczyt co 15 sekund i po powrocie do karty. Przy konflikcie pobierz lokalny JSON i zdecyduj, czy wczytać stan serwera, czy dodać lokalne wersje zmienionych projektów.
 
 Włącz rejestrację, Email i potwierdzanie adresu. W Authentication → URL Configuration ustaw Site URL i dopuszczony powrót na https://timefolio-delta.vercel.app/ . Używaj osobnego projektu dla testów. Sprawdź doręczanie potwierdzeń, ponownej wysyłki i resetów. [Domyślna poczta Supabase](https://supabase.com/docs/guides/auth/auth-smtp) obsługuje wyłącznie adresy zespołu. Nie wyłączaj potwierdzeń w celu obejścia tego ograniczenia.
 
@@ -59,3 +59,14 @@ Po pierwszej wizycie przez HTTPS i instalacji zasobów aplikacja korzysta z loka
 Strona en.html powstaje przy kompilacji ze słownika scripts/english.mjs. Część komunikatów i szczegółowych ustawień pozostaje po polsku.
 
 [Materiały robocze o prywatności i regulaminie](prywatnosc-i-regulamin.md)
+
+## Mapy
+
+Wybierz piątą zakładkę albo Alt + 5. Kliknij **+ Mapa**, wpisz nazwę i zapisz. Rozwijana lista przełącza mapy. Ołówek zmienia nazwę, a krzyżyk usuwa całą mapę po potwierdzeniu.
+
+- Użyj **+ Kartka** lub kliknij dwukrotnie puste miejsce. Kliknięcie kartki otwiera tekst. Zakończ pisanie klawiszem Esc lub klikając poza kartką.
+- Przeciągnij kartkę, a podczas edycji chwyć ją za górny brzeg. Prawy dolny róg zmienia rozmiar. Paleta zmienia kolor zaznaczonej kartki.
+- Zaznacz kartkę początkową, wybierz **Połącz**, następnie wskaż cel. Możesz też zacząć od **Połącz** i wskazać kolejno dwie kartki. Zaznacz strzałkę lub kartkę i wybierz **Usuń**. Przycisk ↶ cofa ostatnią zmianę w bieżącej sesji.
+- Przeciągnij tło, aby przesunąć widok. Kółko myszy, dwa palce i przyciski − oraz + zmieniają skalę. Kliknij wartość procentową, aby wrócić do 100%, lub **Dopasuj**, aby zobaczyć wszystkie kartki.
+
+Zalogowany użytkownik ma własne mapy w timefolio_maps. Położenie widoku i powiększenie przeglądarka pamięta dla każdej mapy lokalnie. Podczas pracy offline zmiany oczekują na wysłanie. Przed zamknięciem sprawdź komunikat „Zapisano”. Przy konflikcie edycji lokalna wersja dostaje nowy identyfikator. Dane map nie są częścią eksportu JSON ani historii projektów. Demo nie wysyła map na serwer.

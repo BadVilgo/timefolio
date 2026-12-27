@@ -46,7 +46,7 @@ Tak. Zaloguj się na to samo konto. Na telefonie przytrzymaj pasek przed przesun
 Jak wyeksportować moje projekty?|How do I export projects?
 Wybierz Kopia danych. JSON zachowuje szczegóły projektów. Załączniki pobieraj osobno.|Choose Backup. JSON includes project details. Download attachments separately.
 Co dzieje się z moimi danymi?|Where is my data?
-Twoje projekty, pliki i do 50 wersji tablicy są przypisane do konta w Supabase. Stronę obsługuje Vercel. Przeglądarka przechowuje sesję, ustawienia, kopię tablicy i szkice. Korzystaj z zaufanego urządzenia i wyloguj się po pracy. Konto możesz usunąć w profilu.|Supabase stores your projects, files and up to 50 board versions under your account. Vercel hosts this site. Your browser stores your session, preferences, a board copy and drafts. Use a trusted device and sign out when done. You can delete your account in Profile.
+Twoje projekty, mapy, pliki i do 50 wersji tablicy są przypisane do konta w Supabase. Stronę obsługuje Vercel. Przeglądarka przechowuje sesję, ustawienia, kopię tablicy i szkice. Korzystaj z zaufanego urządzenia i wyloguj się po pracy. Konto możesz usunąć w profilu.|Supabase stores your projects, maps, files and up to 50 board versions under your account. Vercel hosts this site. Your browser stores your session, preferences, a board copy and drafts. Use a trusted device and sign out when done. You can delete your account in Profile.
 Co nowego w Timefolio?|What is new in Timefolio?
 1.9 · Demo i pierwsze kroki. 1.7 · Kopie, eksport i praca offline. 1.6 · Motywy i instalacja. 1.5 · Raporty. 1.4 · Dzisiaj. 1.3 · Terminy, przerwy i kamienie milowe.|1.9 · Demo and guide. 1.7 · Backups, export and offline work. 1.6 · Themes and installation. 1.5 · Reports. 1.4 · Today. 1.3 · Deadlines, pauses and milestones.
 Zakończ demo|Exit demo
@@ -54,6 +54,22 @@ Oś czasu|Timeline
 Projekty|Projects
 Przegląd|Overview
 Dzisiaj|Today
+Mapy|Maps
+Nowa mapa|New map
+Nazwa mapy|Map name
+Kliknij kartkę, aby pisać. Przeciągaj kartki lub tło.|Tap a note to type. Drag notes or the background.
++ Mapa|+ Map
++ Kartka|+ Note
+Połącz|Connect
+Dopasuj|Fit
+Wybierz drugą kartkę|Select a second note
+Wybierz pierwszą kartkę|Select the first note
+Zapisano|Saved
+Utwórz mapę|Create map
+Dodaj kartkę|Add note
+Wpisz tekst|Type here
+Zmień nazwę|Rename
+Usuń mapę|Delete map
 Dziś|Today
 dziś|today
 głównych|top-level

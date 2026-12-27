@@ -4,6 +4,7 @@ const $ = (s) => document.querySelector(s),
   view = $("#view"),
   tip = $("#tip");
 const paths = {
+  maps: "M2 3h7v6H2z M15 15h7v6h-7z M5 9v9h10 M12 15l3 3-3 3",
   time: "M3 5h10v3H3z M9 11h12v3H9z M5 17h9v3H5z",
   list: "M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1",
   stats: "M3 3h7v8H3z M14 3h7v5h-7z M3 15h7v6H3z M14 12h7v9h-7z",
@@ -92,7 +93,7 @@ const fmt = (d, y = false) =>
   cap = (s) => s[0].toUpperCase() + s.slice(1),
   year = (d) => date(d).getUTCFullYear(),
   uid = () => crypto.randomUUID();
-const titles = ["Oś czasu", "Projekty", "Przegląd", "Dzisiaj"],
+const titles = ["Oś czasu", "Projekty", "Przegląd", "Dzisiaj", "Mapy"],
   states = [
     "W trakcie",
     "Planowany",
@@ -166,11 +167,17 @@ function render() {
         '" onclick="tab=' +
         i +
         ';render()">' +
-        ic(["time", "list", "stats", "cal"][i]) +
+        ic(["time", "list", "stats", "cal", "maps"][i]) +
         t +
         "</button>",
     )
     .join("");
+  $("main").classList.toggle("mapMode", tab === 4);
+  if (tab === 4) {
+    rememberView();
+    mapDesk.open();
+    return;
+  }
   $("main h1").textContent = [
     "Moje projekty",
     "Lista projektów",
@@ -239,6 +246,7 @@ function render() {
   draw();
 }
 function draw() {
+  if (tab === 4) return;
   rememberView();
   tree = buildTree(data);
   let a = tree.ordered.filter(matchesProject);

@@ -49,6 +49,7 @@ const assets = [
   "reports.js",
   "display.js",
   "welcome.js",
+  "maps.js",
   "safety.js",
   "exports.js",
   "icon-192.png",

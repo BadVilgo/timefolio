@@ -6,7 +6,7 @@ Dokument wymaga uzupełnienia i weryfikacji przez operatora. Nie jest ostateczny
 
 Timefolio zapisuje adres e-mail, profil, sesje oraz treści wprowadzone przez użytkownika, aby udostępnić konto i synchronizować projekty. Zgłoszenie z formularza pomocy jest przypisane do konta. Nie wpisuj do niego haseł ani poufnych szczegółów.
 
-Vercel obsługuje stronę. Supabase obsługuje logowanie, bazę projektów, wersje, załączniki oraz zgłoszenia. Tablica może mieć do 50 wcześniejszych wersji. Usunięcie projektu z bieżącej tablicy nie usuwa automatycznie jego treści ze starszych wersji. Przeglądarka przechowuje sesję, preferencje, zasoby aplikacji i lokalne dane potrzebne do pracy offline. Używaj zaufanego urządzenia.
+Vercel obsługuje stronę. Supabase obsługuje logowanie, bazę projektów i map, wersje, załączniki oraz zgłoszenia. Tablica może mieć do 50 wcześniejszych wersji. Usunięcie projektu z bieżącej tablicy nie usuwa automatycznie jego treści ze starszych wersji. Przeglądarka przechowuje sesję, preferencje, zasoby aplikacji i lokalne dane potrzebne do pracy offline. Używaj zaufanego urządzenia.
 
 Projekty możesz wyeksportować z menu Kopia danych. Pliki pobierz osobno. Konto usuwa się z profilu. Pobrane kopie pozostają na Twoim urządzeniu.
 

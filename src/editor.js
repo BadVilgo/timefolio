@@ -374,6 +374,7 @@ $("#file").onchange = async function () {
   }
 };
 document.onkeydown = (e) => {
+  if (tab === 4) return;
   if (!owner || busy) return;
   if (e.key === "Escape" && drag) drag();
   if (

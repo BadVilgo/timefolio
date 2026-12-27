@@ -749,3 +749,139 @@ test("weryfikacja kodu przed otwarciem kopii offline", async ({ page }) => {
   });
   expect(gate).toBe(false);
 });
+
+test("Mapy – zapis, strzałki, rozmiar i widok", async ({ page }) => {
+  const maps = new Map();
+  await page.route("**/rest/v1/timefolio_maps*", async (r) => {
+    const req = r.request(),
+      url = new URL(req.url()),
+      body = req.postDataJSON(),
+      id = body?.id || url.searchParams.get("id")?.slice(3);
+    if (req.method() === "GET") return r.fulfill({ json: [...maps.values()] });
+    if (req.method() === "DELETE") maps.delete(id);
+    else maps.set(id, { ...maps.get(id), ...body });
+    return r.fulfill({ json: [{ id }] });
+  });
+  await sign(page);
+  await page.locator("nav button").nth(4).click();
+  page.on("dialog", (d) => d.accept(d.defaultValue()));
+  await page.click("#newMap");
+  await page.click("#mapForm button");
+  const card = page.locator(".mapCard");
+  for (const name of ["Pomysł", "Plan"]) {
+    await page.click("#newCard");
+    await page.fill(".mapCard textarea", name);
+    await page.keyboard.press("Escape");
+  }
+  const move = async (el, dx, dy) => {
+    const a = await el.boundingBox();
+    await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(a.x + a.width / 2 + dx, a.y + a.height / 2 + dy, {
+      steps: 5,
+    });
+    await page.mouse.up();
+  };
+  await move(card.last(), 60, 90);
+  await move(card.last().locator("i"), 40, 10);
+  await expect(card.last()).toHaveCSS("width", "208px");
+  await page.click("#linkCard");
+  await card.first().click();
+  await expect(page.locator(".wire")).toHaveCount(1);
+  await page.click("#mapMore");
+  await page.click("#newMap");
+  await page.click("#mapForm button");
+  await expect(card).toHaveCount(0);
+  await page.selectOption("#mapList", { index: 0 });
+  await expect(page.locator("#mapScale")).toHaveText("125%");
+  await expect(page.locator("#mapState")).toHaveText("Zapisano");
+  expect(maps.size).toBe(2);
+  await page.reload();
+  await signMaps();
+  async function signMaps() {
+    if (await page.locator("#login").isVisible()) {
+      await page.fill("#email", user.email);
+      await page.fill("#password", "abcdefgh");
+      await page.click("#enter");
+    }
+    await expect(card).toHaveCount(2);
+  }
+  await expect(card.first()).toHaveText("Pomysł");
+  await expect(page.locator(".wire")).toHaveCount(1);
+  await page
+    .locator(".hitWire")
+    .evaluate((el) => {
+      const p = el
+        .getPointAtLength(el.getTotalLength() / 2)
+        .matrixTransform(el.getScreenCTM());
+      return { x: p.x, y: p.y };
+    })
+    .then((p) => page.mouse.click(p.x, p.y));
+  await page.click("#dropCard");
+  await expect(page.locator(".wire")).toHaveCount(0);
+  await page.click("#mapUndo");
+  await expect(page.locator(".wire")).toHaveCount(1);
+  await page.click("#dropMap");
+  await expect(card).toHaveCount(0);
+  await expect(page.locator("#mapState")).toHaveText("Zapisano");
+  expect(maps.size).toBe(1);
+  expect(board.projects).toEqual([project]);
+});
+test("Mapy – demo mobilne", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.click("#demoStart");
+  await page.locator("nav button").nth(4).click();
+  page.on("dialog", (d) => d.accept("Strategia"));
+  await page.click("#newMap");
+  await page.click("#mapForm button");
+  await page.click("#newCard");
+  await page.fill(".mapCard textarea", "Zacznij tutaj");
+  await page.keyboard.press("Escape");
+  await page.click("#mapLess");
+  await page.locator("nav button").first().click();
+  await page.locator("nav button").nth(4).click();
+  await expect(page.locator(".mapCard")).toHaveText("Zacznij tutaj");
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBe(360);
+  for (const selector of ["#mapPaper", "#newCard", "#fitMap", ".mapCard"]) {
+    const box = await page.locator(selector).boundingBox();
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(360);
+  }
+  expect(calls).toEqual([]);
+});
+
+test("Mapy – po powrocie online konflikt zachowuje obie wersje", async ({
+  page,
+}) => {
+  const row = {
+    id: crypto.randomUUID(),
+    revision: crypto.randomUUID(),
+    content: { name: "Plan", nodes: [], links: [] },
+  };
+  let copy;
+  await page.route("**/rest/v1/timefolio_maps*", (r) => {
+    const req = r.request();
+    if (req.method() === "GET") return r.fulfill({ json: [row] });
+    if (req.method() === "PATCH") return r.fulfill({ json: [] });
+    copy = req.postDataJSON();
+    return r.fulfill({ json: [{ id: copy.id }] });
+  });
+  await sign(page);
+  await page.locator("nav button").nth(4).click();
+  await expect(page.locator("#mapList")).toHaveValue(row.id);
+  await page.context().setOffline(true);
+  await page.click("#newCard");
+  await page.fill(".mapCard textarea", "Zapis offline");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#mapState")).toContainText("Offline");
+  row.revision = crypto.randomUUID();
+  row.content.name = "Plan zmieniony";
+  page.on("dialog", (d) => d.accept());
+  await page.context().setOffline(false);
+  await expect(page.locator("#mapList option")).toHaveCount(2);
+  await expect(page.locator("#mapState")).toHaveText("Zapisano");
+  expect(copy.id).not.toEqual(row.id);
+  expect(copy.content.nodes[0].text).toBe("Zapis offline");
+  await page.selectOption("#mapList", row.id);
+  await expect(page.locator(".mapCard")).toHaveCount(0);
+});

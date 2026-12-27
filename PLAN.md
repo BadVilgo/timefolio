@@ -73,3 +73,9 @@ Wdrożenie 22476f7 zweryfikowane pod domeną produkcyjną. Wszystkie 12 plików 
 - [x] Strona z przykładową osią, demo bez konta, pierwsze kroki, FAQ, zgłoszenia i aktualizacje. Demo PL i EN zachowuje zmiany wyłącznie w pamięci. Pełny build produkcyjny i 27 testów Playwright w Chrome z symulacją API przeszły. Widok demo sprawdzony przy 390 i 1280 px.
 - [ ] Dokończyć tłumaczenia szczegółowych ustawień, pomocy i komunikatów.
 - [ ] Przed otwarciem rejestracji zweryfikować adresy powrotu, pocztę i limity, sprawdzanie haseł z wycieków, MFA na rzeczywistym koncie oraz uzupełnić dane operatora i dokumenty. Pozostaje adres Vercel.
+
+## Mapy
+
+- [x] Piąta zakładka, niezależne mapy, kartki, kolory, zmiana rozmiaru, strzałki, cofanie, powiększenie, dopasowanie i gesty dotykowe.
+- [x] Oddzielna tabela timefolio_maps, zapis warunkowy po revision, kolejka offline i kopia przy konflikcie. W Supabase zweryfikowano zapis oraz izolację dwóch właścicieli w transakcji z wycofaniem.
+- [x] Produkcyjny build i 30 testów w Chrome z symulacją API. Sprawdzono dotyk w emulacji mobilnej i szerokości 320–1280 px. Eksport projektów pozostaje niezależny od map.

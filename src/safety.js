@@ -292,7 +292,8 @@ async function factorGate(u) {
     await auth.mfa.getAuthenticatorAssuranceLevel();
   if (!error && level.currentLevel === "aal2") return true;
   if (!navigator.onLine) {
-    message.textContent = "Połącz się z internetem, aby zweryfikować kod i otworzyć tablicę.";
+    message.textContent =
+      "Połącz się z internetem, aby zweryfikować kod i otworzyć tablicę.";
     return false;
   }
   await verifyFactor(factor.id);
@@ -348,7 +349,11 @@ async function security() {
     else dialog.close();
   };
   $("#globalOut").onclick = () => {
-    if (!pending && confirm("Wylogować wszystkie urządzenia?"))
+    if (
+      !pending &&
+      !mapDesk.pending() &&
+      confirm("Wylogować wszystkie urządzenia?")
+    )
       auth.signOut({ scope: "global" });
   };
 }
