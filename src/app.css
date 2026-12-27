@@ -1215,3 +1215,5 @@ dialog {
   min-height: 44px;
   padding: 0 15px;
 }
+
+#lockBars{padding:0 6px} .log textarea{width:100%} @media(max-width:600px){.timeView .tools #lockBars{grid-row:1;grid-column:4;justify-self:start}.timeView .tools .range{grid-column:5/-1}.timeView .tools{grid-template-columns: auto 30px 30px minmax(0,1fr) 92px auto}}

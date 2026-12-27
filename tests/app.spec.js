@@ -641,3 +641,5 @@ test("przeciągnięcie palcem na telefonie nie zapisuje daty bez zgody", async (
   await expect.poll(() => board.projects[0].s).toBeLessThan(d - 32);
   await page.close();
 });
+
+test("blokada i powrót",async({page})=>{await sign(page);await page.click("#lockBars");await page.reload();await expect(page.locator("#lockBars")).toHaveAttribute("aria-pressed","true")})

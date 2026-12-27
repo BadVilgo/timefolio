@@ -189,7 +189,7 @@ function showProfile(u) {
 }
 async function openBoard(u) {
   showProfile(u);
-  owner = u.id;
+  owner = u.id;restoreView();
   message.textContent = "Pobieranie projektów…";
   await pull(true);
 }
@@ -316,13 +316,13 @@ async function boot() {
   }
 }
 window.addEventListener("beforeunload", (event) => {
-  if (busy) {
+  if (busy||dirty()) {
     event.preventDefault();
     event.returnValue = true;
   }
 });
 dialog.oncancel = (e) => {
-  if (busy) e.preventDefault();
+  if (busy||!mayClose()) e.preventDefault();
 };
 setInterval(() => pull(), 15000);
 document.addEventListener("visibilitychange", () => pull());

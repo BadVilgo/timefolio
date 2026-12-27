@@ -205,6 +205,7 @@ function render() {
     "beforeend",
     `<select aria-label="Lista" onchange="criteria.folder=+this.value;draw()">${options(folders, criteria.folder)}</select><button id="filtersBtn" onclick="filterPanel()">Filtry<span> i widoki</span>${criteria.folder || filter || criteria.category || criteria.tag || criteria.year || criteria.priority !== "" ? " •" : ""}</button>`,
   );
+  if(!tab)$(".tools").insertAdjacentHTML("beforeend",'<button id="lockBars" title="Blokada przeciągania" aria-pressed="'+!!settings.lock+'" onclick="settings.lock=!settings.lock;render()">'+(settings.lock?"🔒":"🔓")+'</button>');
   $(".foot").innerHTML =
     '<button id="undo" title="Cofnij (Ctrl+Z)" class="plain" onclick="undo()" ' +
     (!historyStack.length ? "disabled" : "") +
@@ -218,7 +219,7 @@ function render() {
     "<span>✓ Supabase</span>";
   draw();
 }
-function draw() {
+function draw() {rememberView();
   tree = buildTree(data);
   let a = tree.ordered.filter(matchesProject);
   $("#cards").innerHTML =

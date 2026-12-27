@@ -2,7 +2,7 @@ function modal(t, html) {
   dialog.innerHTML =
     '<div class="flex"><h2>' +
     t +
-    '</h2><button title="Zamknij" class="plain push" onclick="dialog.close()">' +
+    '</h2><button title="Zamknij" class="plain push" onclick="dismiss()">' +
     ic("close") +
     "</button></div>" +
     html;
@@ -17,7 +17,7 @@ function activityHistory(log, selected, readOnly = false) {
   return `<details id="historyLog" ${selected.size ? "open" : ""}><summary>Historia aktywności (${log.length})</summary>${rows
     .map(
       ({ entry, i }) =>
-        `<div class="log ${selected.has(i) ? "highlight" : ""}"><span>${esc(entry.t)}</span>${readOnly ? fmt(entry.d, true) : `<input type="date" aria-label="Data aktywności: ${esc(entry.t)}" data-index="${i}" required min="${iso(first)}" max="${iso(Math.max(today, entry.d))}" value="${iso(entry.d)}">`}</div>`,
+        `<div class="log ${selected.has(i) ? "highlight" : ""}"><span>${esc(entry.t)}</span>${readOnly ? fmt(entry.d, true) : `<input type="date" aria-label="Data aktywności: ${esc(entry.t)}" data-index="${i}" required min="${iso(first)}" max="${iso(Math.max(today, entry.d))}" value="${iso(entry.d)}"><button type="button" class="changeLog">Edytuj</button><button type="button" class="danger dropLog">Usuń wpis</button>`}</div>`,
     )
     .join("")}</details>`;
 }
@@ -121,6 +121,7 @@ function edit(id = "", parent = "", startDay = today, selected = new Set()) {
       '<button class="primary push" type="submit" id="save">Zapisz</button></div></form>',
   );
   dialog.querySelector(".highlight")?.scrollIntoView({ block: "center" });
+  watchEditor(p);
   const iconSelect = $("#icon");
   iconSelect.insertAdjacentHTML(
     "beforebegin",
@@ -164,7 +165,7 @@ function edit(id = "", parent = "", startDay = today, selected = new Set()) {
   s.oninput = e.oninput = refresh;
   refresh();
   f.onclick = () => {
-    e.value = e.value ? "" : iso(today);
+    markDirty();e.value = e.value ? "" : iso(today);
     $("#state").value = "";
     refresh();
   };
@@ -173,7 +174,7 @@ function edit(id = "", parent = "", startDay = today, selected = new Set()) {
       (b.onclick = () => {
         $(".chosen")?.classList.remove("chosen");
         b.className = "chosen";
-        c = i;
+        c = i;markDirty();
       }),
   );
   if (id) {
@@ -205,7 +206,10 @@ function edit(id = "", parent = "", startDay = today, selected = new Set()) {
     for (const input of dialog.querySelectorAll("#historyLog input")) {
       const i = +input.dataset.index,
         d = day(input.value);
-      if (d !== log[i].d) {
+      const row=input.closest(".log");
+ if(row.hidden){log[i]=null;continue}
+ if(row.querySelector("textarea")) log[i]={...log[i],t:row.querySelector("textarea").value.trim()};
+ if(d!==log[i].d){
         log[i] = { ...log[i], d };
         changedDay = d;
       }
@@ -226,7 +230,7 @@ function edit(id = "", parent = "", startDay = today, selected = new Set()) {
       icon: $("#icon").value,
       step: $("#step").value,
       notes: $("#notes").value,
-      log,
+      log:log.filter(Boolean),
     };
     const issue = readFields(q);
     if (issue) {

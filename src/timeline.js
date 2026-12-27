@@ -220,7 +220,7 @@ function timeline(a) {
     let start = first + g.scrollLeft / px,
       stop = start + (g.clientWidth - leftW) / px;
     focus = Math.round(start + (width * offset) / px - 0.5);
-    let from = Math.floor(start),
+    rememberView();let from = Math.floor(start),
       to = Math.floor(stop),
       y = year(from),
       z = year(to);
@@ -452,7 +452,7 @@ function confirmTimelineChange(before, after) {
 function begin(e, b, p) {
   if (e.button || drag) return;
   e.preventDefault();
-  if (p.derived || p.bin) {
+  if (settings.lock||p.derived || p.bin) {
     edit(p.id);
     return;
   }

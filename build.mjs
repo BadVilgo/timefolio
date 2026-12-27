@@ -42,6 +42,6 @@ for (const file of [
   "projects.js",
   "timeline.js",
   "editor.js",
-  "account.js",
+  "workspace.js","account.js",
 ])
   await copyFile("src/" + file, "dist/" + file);

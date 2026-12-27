@@ -49,3 +49,6 @@ Wdrożenie 22476f7 zweryfikowane pod domeną produkcyjną. Wszystkie 12 plików 
 - [x] Regulowany separator na komputerze, obsługa klawiatury, reset i zapamiętywanie lokalnie dla każdego konta.
 - [x] Porównanie dat przed zapisem po przeciągnięciu paska lub jego krawędzi. Anulowanie, zamknięcie i Esc bez zapisu. Zmiana szerokości nie wymaga potwierdzenia.
 - [x] Kompilacja i 18/18 testów Chrome z symulowanym API. Sprawdzono szerokość po odświeżeniu i przy zmianie rozmiaru okna, granice regulacji, potwierdzanie, anulowanie, cofanie i emulację dotyku. Przy sztucznym, natychmiastowym geście zdarzało się pominięcie kolejnego stuknięcia. Test ciągłego przeciągania przeszedł też w trzech osobnych powtórzeniach.
+
+## 1.2.5
+- [x] Blokada przesuwania, ostatni widok, edycja i usuwanie aktywności, ostrzeżenia. Build i dwa testy Chrome na symulacji. W Supabase zweryfikowano odtworzenie i izolację dwóch właścicieli w transakcji z wycofaniem.
